@@ -6,6 +6,7 @@ export type VerificationStatus = 'verified' | 'needs_review' | 'unmatched';
 export type ImageSource = 'tmdb' | 'upload' | 'none';
 export type ImageSlot = 'poster' | 'backdrop' | 'logo';
 export type ProgressStatus = 'unwatched' | 'watching' | 'watched';
+export type UserRole = 'user' | 'admin';
 
 export type TmdbImageSize = 'w342' | 'w780' | 'w1280' | 'original';
 
@@ -180,7 +181,9 @@ export interface StreakEntry {
 
 export interface AdminUserSummary {
   uid: string;
+  email: string;
   displayName: string;
+  role: UserRole;
   lastReplannedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -379,6 +382,7 @@ export interface AuthMeResponse {
   email: string | null;
   emailVerified: boolean;
   displayName: string | null;
+  role: UserRole | null;
   isAdmin: boolean;
   serverConfig: {
     tmdbConfigured: boolean;

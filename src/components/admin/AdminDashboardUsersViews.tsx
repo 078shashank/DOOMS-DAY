@@ -57,7 +57,7 @@ export function AdminDashboardView({
     try {
       const res = await adminSeed81();
       onNotify(
-        `Seeded MCU catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.total} total).`,
+        `Synced 56-title MCU catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.removed ?? 0} removed, ${res.total} total).`,
         'success'
       );
       onCatalogMutated();
@@ -138,7 +138,7 @@ export function AdminDashboardView({
             onClick={() => void handleQuickSeed()}
             className="min-h-[38px] px-3.5 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm hover:bg-surface-bright disabled:opacity-50 transition-colors"
           >
-            {seeding ? 'Seeding...' : 'Seed Catalog'}
+            {seeding ? 'Seeding...' : 'Seed 56 MCU Titles'}
           </button>
           <button
             type="button"
@@ -428,15 +428,22 @@ export function AdminUsersView({
               : u.watchedCount === 0 && u.watchingCount === 0;
       if (!matchesStatus) return false;
       if (!query) return true;
-      return u.displayName.toLowerCase().includes(query) || u.uid.toLowerCase().includes(query);
+      return (
+        u.displayName.toLowerCase().includes(query) ||
+        u.email.toLowerCase().includes(query) ||
+        u.role.toLowerCase().includes(query) ||
+        u.uid.toLowerCase().includes(query)
+      );
     });
   }, [users, q, statusFilter, denom, catalogTotal]);
 
   function handleExportCsv() {
-    const header = ['UID', 'Display Name', 'Watched', 'Watching', 'Daily Budget (min)', 'Est Finish'];
+    const header = ['UID', 'Email', 'Display Name', 'Role', 'Watched', 'Watching', 'Daily Budget (min)', 'Est Finish'];
     const rows = filtered.map((u) => [
       u.uid,
+      `"${(u.email || '').replace(/"/g, '""')}"`,
       `"${(u.displayName || '').replace(/"/g, '""')}"`,
+      u.role,
       String(u.watchedCount),
       String(u.watchingCount),
       String(u.dailyMinutesBudget || 0),
@@ -570,6 +577,7 @@ export function AdminUsersView({
               <thead className="bg-surface-container-lowest/60 border-b border-outline-variant text-[11px] font-label uppercase tracking-wider text-outline">
                 <tr>
                   <th className="py-3 px-4">USER</th>
+                  <th className="py-3 px-4">DB ROLE</th>
                   <th className="py-3 px-4">STATUS</th>
                   <th className="py-3 px-4 font-mono">PROGRESS</th>
                   <th className="py-3 px-4 font-mono">BUDGET</th>
@@ -585,7 +593,20 @@ export function AdminUsersView({
                     <tr key={u.uid} className="hover:bg-surface-container/60 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="font-title font-semibold text-on-surface">{u.displayName}</div>
-                        <div className="font-mono text-[11px] text-outline">{u.uid}</div>
+                        <div className="font-mono text-[11px] text-outline">
+                          {u.email ? `${u.email} • ${u.uid}` : u.uid}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {u.role === 'admin' ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-primary-container/30 border border-primary text-primary font-mono text-[10px] uppercase tracking-wider">
+                            ADMIN
+                          </span>
+                        ) : (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-mono text-[10px] uppercase tracking-wider">
+                            USER
+                          </span>
+                        )}
                       </td>
                       <td className="py-3.5 px-4">
                         {isCompleted ? (

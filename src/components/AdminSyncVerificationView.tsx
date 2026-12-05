@@ -32,7 +32,7 @@ export function AdminSyncVerificationView({
 }: AdminSyncVerificationViewProps) {
   const [seeding, setSeeding] = useState(false);
   const [bulkSyncing, setBulkSyncing] = useState(false);
-  const [batchLimit, setBatchLimit] = useState(38);
+  const [batchLimit, setBatchLimit] = useState(56);
   const [lastReport, setLastReport] = useState<BulkSyncReport | null>(null);
 
   const [loadingQueue, setLoadingQueue] = useState(false);
@@ -81,7 +81,7 @@ export function AdminSyncVerificationView({
     try {
       const res = await adminSeed81();
       onNotify(
-        `Seeded MCU catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.total} total).`,
+        `Synced 56-title MCU catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.removed ?? 0} removed, ${res.total} total).`,
         'success'
       );
       onCatalogMutated?.();
@@ -257,9 +257,9 @@ export function AdminSyncVerificationView({
             aria-label="Sync batch size"
             className="min-h-[34px] px-2.5 py-1 text-xs border border-outline-variant rounded bg-surface-container-lowest text-on-surface font-mono"
           >
-            <option value={10}>Batch: 10</option>
-            <option value={20}>Batch: 20</option>
-            <option value={38}>Batch: 38</option>
+            <option value={15}>Batch: 15</option>
+            <option value={30}>Batch: 30</option>
+            <option value={56}>Batch: 56</option>
           </select>
           <button
             type="button"
@@ -267,7 +267,7 @@ export function AdminSyncVerificationView({
             onClick={() => void handleSeed81()}
             className="min-h-[34px] px-3 py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-[11px] uppercase hover:bg-surface-bright disabled:opacity-50"
           >
-            {seeding ? 'Seeding...' : 'Seed Catalog'}
+            {seeding ? 'Seeding...' : 'Seed 56 Titles'}
           </button>
         </div>
       </div>
@@ -376,7 +376,11 @@ export function AdminSyncVerificationView({
                           setActiveSlug(null);
                         } else {
                           setActiveSlug(item.slug);
-                          setSearchQ(item.title.replace(/\s*\(Season\s+\d+\)\s*$/i, ''));
+                          setSearchQ(
+                            item.title
+                              .replace(/\s*[–—-]\s*Season\s+\d+\s*$/i, '')
+                              .replace(/\s*\(Season\s+\d+\)\s*$/i, '')
+                          );
                           setCandidates([]);
                         }
                       }}

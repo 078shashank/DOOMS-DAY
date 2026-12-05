@@ -609,7 +609,9 @@ adminRouter.get('/users', async (req, res, next) => {
         }
         return {
           uid,
+          email: String(u.email || ''),
           displayName: String(u.displayName || 'Unnamed User'),
+          role: u.role === 'admin' ? 'admin' : 'user',
           lastReplannedAt: String(u.lastReplannedAt || ''),
           createdAt: String(u.createdAt || ''),
           updatedAt: String(u.updatedAt || ''),

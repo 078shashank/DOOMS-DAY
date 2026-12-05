@@ -207,7 +207,7 @@
     },
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Private user account root document anchoring progress and battle plans.",
+      "description": "Private user account root document anchoring role, progress, and battle plans. Role defaults to 'user' and is promoted to 'admin' strictly via manual DB update.",
       "type": "object",
       "properties": {
         "uid": {
@@ -215,9 +215,17 @@
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
         "displayName": {
           "type": "string",
           "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
         },
         "lastReplannedAt": {
           "type": "string",
@@ -232,7 +240,7 @@
           "format": "date-time"
         }
       },
-      "required": ["uid", "displayName", "lastReplannedAt", "createdAt", "updatedAt"]
+      "required": ["uid", "displayName", "role", "lastReplannedAt", "createdAt", "updatedAt"]
     },
     "UserProgress": {
       "title": "UserProgress",

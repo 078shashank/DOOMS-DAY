@@ -7,7 +7,9 @@ import type { ImageSlot } from '../shared/types.ts';
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
-const LOCAL_UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
+const LOCAL_UPLOAD_DIR = process.env.VERCEL
+  ? path.resolve('/tmp', 'uploads')
+  : path.resolve(process.cwd(), 'uploads');
 const SAFE_FILENAME_REGEX = /^[a-f0-9-]+\.(jpg|png|webp)$/;
 
 const SLOT_DIMENSION_RULES: Record<

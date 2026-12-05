@@ -51,6 +51,7 @@ publicRouter.get('/auth/me', optionalAuth, (req, res) => {
     email: req.user?.email ?? null,
     emailVerified: Boolean(req.user?.emailVerified),
     displayName: req.user?.displayName ?? null,
+    role: req.user?.role ?? null,
     isAdmin: Boolean(req.user?.isAdmin),
     serverConfig: {
       tmdbConfigured: isTmdbConfigured(),
@@ -314,7 +315,9 @@ publicRouter.put('/user/progress/:slug', requireAuth, userMutationLimiter, async
           `users/${user.uid}`,
           {
             uid: user.uid,
+            email: user.email.slice(0, 254),
             displayName: user.displayName.slice(0, 120),
+            role: 'user',
             lastReplannedAt: new Date().toISOString(),
           },
           ['createdAt', 'updatedAt']
@@ -399,7 +402,9 @@ publicRouter.put('/user/battle-plan/settings', requireAuth, userMutationLimiter,
           `users/${user.uid}`,
           {
             uid: user.uid,
+            email: user.email.slice(0, 254),
             displayName: user.displayName.slice(0, 120),
+            role: 'user',
             lastReplannedAt: nowIso,
           },
           ['createdAt', 'updatedAt']
@@ -470,7 +475,9 @@ publicRouter.post('/user/progress/bulk', requireAuth, userMutationLimiter, async
           `users/${user.uid}`,
           {
             uid: user.uid,
+            email: user.email.slice(0, 254),
             displayName: user.displayName.slice(0, 120),
+            role: 'user',
             lastReplannedAt: new Date().toISOString(),
           },
           ['createdAt', 'updatedAt']

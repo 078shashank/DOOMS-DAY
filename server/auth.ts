@@ -1,7 +1,14 @@
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import type { NextFunction, Request, Response } from 'express';
-import { fsGetDoc, getFirebaseConfig } from './firestoreRest.ts';
+import type { UserRole } from '../shared/types.ts';
+import {
+  buildCreateWrite,
+  buildUpdateWrite,
+  fsCommit,
+  fsGetDoc,
+  getFirebaseConfig,
+} from './firestoreRest.ts';
 
 export interface VerifiedUser {
   uid: string;
@@ -9,6 +16,7 @@ export interface VerifiedUser {
   emailVerified: boolean;
   displayName: string;
   idToken: string;
+  role: UserRole;
   isAdmin: boolean;
 }
 
@@ -26,17 +34,103 @@ function getAdminAuth() {
   return getAuth(app);
 }
 
-export async function checkIsAdmin(
-  uid: string,
-  emailVerified: boolean,
-  idToken: string
-): Promise<boolean> {
-  if (!emailVerified || !uid) return false;
+interface StoredUserDoc {
+  uid?: string;
+  email?: string;
+  displayName?: string;
+  role?: string;
+  lastReplannedAt?: string;
+}
+
+/**
+ * Ensures the signed-in user has a users/{uid} document with role: 'user' (never 'admin'),
+ * and resolves whether their DB record has been manually elevated to role: 'admin'.
+ */
+export async function resolveUserRoleAndProfile(params: {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  displayName: string;
+  idToken: string;
+}): Promise<{ role: UserRole; isAdmin: boolean }> {
+  const { uid, email, emailVerified, displayName, idToken } = params;
+  if (!uid) return { role: 'user', isAdmin: false };
+
   try {
-    const adminDoc = await fsGetDoc<{ role?: string }>(`admins/${uid}`, idToken);
-    return adminDoc?.role === 'admin';
+    const userDoc = await fsGetDoc<StoredUserDoc>(`users/${uid}`, idToken);
+
+    if (!userDoc) {
+      if (emailVerified) {
+        try {
+          await fsCommit(
+            [
+              buildCreateWrite(
+                `users/${uid}`,
+                {
+                  uid,
+                  email: email.slice(0, 254),
+                  displayName: displayName.slice(0, 120),
+                  role: 'user',
+                  lastReplannedAt: new Date().toISOString(),
+                },
+                ['createdAt', 'updatedAt']
+              ),
+            ],
+            idToken
+          );
+        } catch {
+          // Handle race condition if another concurrent request just created users/{uid}
+          const retryDoc = await fsGetDoc<StoredUserDoc>(`users/${uid}`, idToken).catch(() => null);
+          const retryAdmin = emailVerified && retryDoc?.role === 'admin';
+          return { role: retryAdmin ? 'admin' : 'user', isAdmin: retryAdmin };
+        }
+      }
+      return { role: 'user', isAdmin: false };
+    }
+
+    // Backfill legacy user docs created before role/email fields existed (strictly as 'user')
+    if (emailVerified && !userDoc.role) {
+      try {
+        await fsCommit(
+          [
+            buildUpdateWrite(
+              `users/${uid}`,
+              {
+                role: 'user',
+                email: (userDoc.email || email).slice(0, 254),
+                displayName: (userDoc.displayName || displayName).slice(0, 120),
+              },
+              ['updatedAt']
+            ),
+          ],
+          idToken
+        );
+      } catch {
+        // Non-fatal if concurrent backfill succeeded
+      }
+      return { role: 'user', isAdmin: false };
+    }
+
+    // Backfill missing email on existing user doc without touching role
+    if (emailVerified && !userDoc.email && email) {
+      await fsCommit(
+        [
+          buildUpdateWrite(
+            `users/${uid}`,
+            {
+              email: email.slice(0, 254),
+            },
+            ['updatedAt']
+          ),
+        ],
+        idToken
+      ).catch(() => {});
+    }
+
+    const isAdmin = emailVerified && userDoc.role === 'admin';
+    return { role: isAdmin ? 'admin' : 'user', isAdmin };
   } catch {
-    return false;
+    return { role: 'user', isAdmin: false };
   }
 }
 
@@ -56,13 +150,21 @@ export async function optionalAuth(req: Request, _res: Response, next: NextFunct
     const decoded = await getAdminAuth().verifyIdToken(token);
     const email = decoded.email || '';
     const emailVerified = Boolean(decoded.email_verified);
-    const isAdmin = await checkIsAdmin(decoded.uid, emailVerified, token);
+    const displayName = decoded.name || email.split('@')[0] || 'User';
+    const { role, isAdmin } = await resolveUserRoleAndProfile({
+      uid: decoded.uid,
+      email,
+      emailVerified,
+      displayName,
+      idToken: token,
+    });
     req.user = {
       uid: decoded.uid,
       email,
       emailVerified,
-      displayName: decoded.name || email.split('@')[0] || 'User',
+      displayName,
       idToken: token,
+      role,
       isAdmin,
     };
   } catch {
@@ -83,13 +185,21 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     if (!emailVerified) {
       return res.status(401).json({ error: 'A verified email address is required.', code: 'EMAIL_UNVERIFIED' });
     }
-    const isAdmin = await checkIsAdmin(decoded.uid, emailVerified, token);
+    const displayName = decoded.name || email.split('@')[0] || 'User';
+    const { role, isAdmin } = await resolveUserRoleAndProfile({
+      uid: decoded.uid,
+      email,
+      emailVerified,
+      displayName,
+      idToken: token,
+    });
     req.user = {
       uid: decoded.uid,
       email,
       emailVerified,
-      displayName: decoded.name || email.split('@')[0] || 'User',
+      displayName,
       idToken: token,
+      role,
       isAdmin,
     };
     return next();

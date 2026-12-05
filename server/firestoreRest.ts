@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import bundledFirebaseConfig from '../firebase-applet-config.json' with { type: 'json' };
 
 export interface FirebaseAppletConfig {
   projectId: string;
@@ -15,9 +16,30 @@ let cachedConfig: FirebaseAppletConfig | null = null;
 
 export function getFirebaseConfig(): FirebaseAppletConfig {
   if (cachedConfig) return cachedConfig;
-  const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-  const raw = fs.readFileSync(configPath, 'utf-8');
-  cachedConfig = JSON.parse(raw) as FirebaseAppletConfig;
+  let base: FirebaseAppletConfig = bundledFirebaseConfig as FirebaseAppletConfig;
+  try {
+    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    const raw = fs.readFileSync(configPath, 'utf-8');
+    base = JSON.parse(raw) as FirebaseAppletConfig;
+  } catch {
+    // Use bundledFirebaseConfig fallback
+  }
+
+  cachedConfig = {
+    projectId:
+      process.env.VITE_FIREBASE_PROJECT_ID ||
+      process.env.FIREBASE_PROJECT_ID ||
+      base.projectId,
+    appId: process.env.VITE_FIREBASE_APP_ID || base.appId,
+    apiKey: process.env.VITE_FIREBASE_API_KEY || base.apiKey,
+    authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || base.authDomain,
+    firestoreDatabaseId:
+      process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ||
+      process.env.FIREBASE_FIRESTORE_DATABASE_ID ||
+      base.firestoreDatabaseId,
+    storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET || base.storageBucket,
+    messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || base.messagingSenderId,
+  };
   return cachedConfig;
 }
 

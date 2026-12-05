@@ -37,7 +37,7 @@ import {
   createAuditLogWrite,
   markCatalogMutated,
 } from './battlePlan.ts';
-import { MCU_SEED_38 } from './seedCatalog.ts';
+import { MCU_SEED_56 } from './seedCatalog.ts';
 import {
   computeMatchConfidence,
   fetchTmdbPreview,
@@ -923,14 +923,14 @@ export async function seedCatalog81(
 ): Promise<{ inserted: number; skipped: number; updated: number; removed: number; total: number }> {
   const existing = await listTitles({ idToken: admin.idToken, includeDrafts: true });
   const existingMap = new Map(existing.map((t) => [t.slug, t]));
-  const seedSlugSet = new Set(MCU_SEED_38.map((item) => item.slug));
+  const seedSlugSet = new Set(MCU_SEED_56.map((item) => item.slug));
   const writes: FsWrite[] = [];
   let inserted = 0;
   let updated = 0;
   let skipped = 0;
   let removed = 0;
 
-  // Remove any stale legacy entries not in the exact 38-movie release-order catalog
+  // Remove all stale entries not in the exact 56-title curated catalog
   for (const oldDoc of existing) {
     if (!seedSlugSet.has(oldDoc.slug)) {
       writes.push(buildDeleteWrite(`titles/${oldDoc.slug}`));
@@ -938,32 +938,42 @@ export async function seedCatalog81(
     }
   }
 
-  for (const item of MCU_SEED_38) {
+  for (const item of MCU_SEED_56) {
     const prev = existingMap.get(item.slug);
     if (prev) {
       const needsUpdate =
         prev.order !== item.order ||
         prev.saga !== item.saga ||
         prev.title !== item.title ||
+        prev.type !== item.type ||
+        prev.mediaType !== item.mediaType ||
+        prev.seasonNumber !== item.seasonNumber ||
+        prev.episodeCount !== item.episodeCount ||
         prev.releaseYear !== item.releaseYear ||
+        prev.status !== item.status ||
+        prev.ottUrl !== item.ottUrl ||
+        (!prev.locked && prev.postCreditNotes !== item.postCreditNotes) ||
         (!prev.manualAnalysis && Boolean(item.notes));
 
       if (needsUpdate) {
-        writes.push(
-          buildUpdateWrite(
-            `titles/${item.slug}`,
-            {
-              order: item.order,
-              title: item.title,
-              releaseYear: item.releaseYear,
-              releaseDate: prev.releaseDate && !prev.releaseDate.endsWith('-01-01') ? prev.releaseDate : item.releaseDate,
-              saga: item.saga,
-              manualAnalysis: prev.manualAnalysis || item.notes,
-              postCreditNotes: prev.postCreditNotes || item.postCreditNotes,
-            },
-            ['updatedAt']
-          )
-        );
+        const patch: Record<string, unknown> = {
+          order: item.order,
+          title: item.title,
+          releaseYear: item.releaseYear,
+          releaseDate: prev.releaseDate && !prev.releaseDate.endsWith('-01-01') ? prev.releaseDate : item.releaseDate,
+          saga: item.saga,
+          type: item.type,
+          mediaType: item.mediaType,
+          seasonNumber: item.seasonNumber,
+          episodeCount: prev.episodeCount || item.episodeCount,
+          status: item.status,
+          ottUrl: item.ottUrl,
+          manualAnalysis: prev.manualAnalysis || item.notes,
+        };
+        if (!prev.locked) {
+          patch.postCreditNotes = item.postCreditNotes;
+        }
+        writes.push(buildUpdateWrite(`titles/${item.slug}`, patch, ['updatedAt']));
         updated++;
       } else {
         skipped++;
@@ -989,7 +999,7 @@ export async function seedCatalog81(
           overview: '',
           tagline: '',
           genres: [],
-          status: 'Released',
+          status: item.status,
           ageRating: '',
           studio: 'Marvel Studios',
           ottUrl: item.ottUrl,
@@ -1001,7 +1011,7 @@ export async function seedCatalog81(
           detailsSnapshot: DEFAULT_SNAPSHOT,
           tmdbId: null,
           seasonNumber: item.seasonNumber,
-          episodeCount: null,
+          episodeCount: item.episodeCount,
           episodeRuntimes: [],
           dataSource: 'manual',
           syncedAt: null,
@@ -1022,14 +1032,14 @@ export async function seedCatalog81(
         actorUid: admin.uid,
         actorEmail: admin.email,
         action: 'seed_catalog',
-        targetId: 'mcu-38',
-        summary: `Seeded exact 38-film MCU release order (${inserted} inserted, ${updated} updated, ${removed} removed)`,
+        targetId: 'mcu-56',
+        summary: `Replaced & seeded exact 56-title MCU catalog with post-credit scenes (${inserted} inserted, ${updated} updated, ${removed} removed)`,
         diffSummary: JSON.stringify({
           inserted,
           updated,
           skipped,
           removed,
-          totalSeedList: MCU_SEED_38.length,
+          totalSeedList: MCU_SEED_56.length,
         }),
       })
     );
@@ -1042,7 +1052,7 @@ export async function seedCatalog81(
     updated,
     skipped,
     removed,
-    total: MCU_SEED_38.length,
+    total: MCU_SEED_56.length,
   };
 }
 
@@ -1052,7 +1062,7 @@ export async function runBulkTmdbSync(
 ): Promise<BulkSyncReport> {
   const allTitles = await listTitles({ idToken: admin.idToken, includeDrafts: true });
   const seedQueryBySlug = new Map(
-    MCU_SEED_38.map((s) => [s.slug, s.tmdbSearchQuery || s.title])
+    MCU_SEED_56.map((s) => [s.slug, s.tmdbSearchQuery || s.title])
   );
 
   const candidatesToProcess = allTitles.filter((t) => {
@@ -1062,7 +1072,7 @@ export async function runBulkTmdbSync(
     return true;
   });
 
-  const maxBatch = Math.max(1, Math.min(81, options.limit ?? 38));
+  const maxBatch = Math.max(1, Math.min(81, options.limit ?? 56));
   const batch = candidatesToProcess.slice(0, maxBatch);
 
   const report: BulkSyncReport = {
@@ -1085,7 +1095,10 @@ export async function runBulkTmdbSync(
 
     const searchQuery =
       seedQueryBySlug.get(title.slug) ||
-      title.title.replace(/\s*\(Season\s+\d+\)\s*$/i, '').trim();
+      title.title
+        .replace(/\s*[–—-]\s*Season\s+\d+\s*$/i, '')
+        .replace(/\s*\(Season\s+\d+\)\s*$/i, '')
+        .trim();
 
     try {
       const { candidates } = await searchTmdb({

@@ -35,8 +35,9 @@ service cloud.firestore {
 
     function isAdmin() {
       return isVerified()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && 'role' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     function isStringBounded(val, maxLen) {
@@ -135,10 +136,12 @@ service cloud.firestore {
 
 
     function isValidUserProfile(data) {
-      return data.keys().hasAll(['uid', 'displayName', 'lastReplannedAt', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'displayName', 'lastReplannedAt', 'createdAt', 'updatedAt'])
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'lastReplannedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'lastReplannedAt', 'createdAt', 'updatedAt'])
         && isValidId(data.uid)
+        && (!('email' in data) || isStringBounded(data.email, 254))
         && isStringBounded(data.displayName, 120)
+        && data.role in ['user', 'admin']
         && isStringBounded(data.lastReplannedAt, 40)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -259,6 +262,7 @@ service cloud.firestore {
         && isValidUserProfile(incoming())
         && incoming().uid == userId
         && request.auth.uid == userId
+        && incoming().role == 'user'
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isVerified()
@@ -268,8 +272,18 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'lastReplannedAt', 'updatedAt']))
+          (request.auth.uid == userId
+            && 'role' in existing()
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt'])) ||
+          (request.auth.uid == userId
+            && !('role' in existing())
+            && incoming().role == 'user'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'email', 'updatedAt'])) ||
+          (isAdmin()
+            && 'role' in existing()
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'lastReplannedAt', 'updatedAt']))
         );
       allow delete: if false;
 

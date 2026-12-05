@@ -20,9 +20,11 @@ export const HOTSTAR_DIRECT_MOVIE_URLS: Record<string, string> = {
     'https://www.hotstar.com/in/movies/captain-america-the-winter-soldier/1260016410',
   'guardians-of-the-galaxy': 'https://www.hotstar.com/in/movies/guardians-of-the-galaxy/1260018294',
   'avengers-age-of-ultron': 'https://www.hotstar.com/in/movies/marvels-avengers-age-of-ultron/1260018315',
+  'daredevil-season-1': 'https://www.hotstar.com/in/shows/marvels-daredevil/1260091261',
   'ant-man': 'https://www.hotstar.com/in/movies/ant-man/1260018141',
 
   // Phase 3
+  'daredevil-season-2': 'https://www.hotstar.com/in/shows/marvels-daredevil/1260091261',
   'captain-america-civil-war': 'https://www.hotstar.com/in/movies/captain-america-civil-war/1260016768',
   'doctor-strange': 'https://www.hotstar.com/in/movies/doctor-strange/1260018179',
   'guardians-of-the-galaxy-vol-2':
@@ -32,38 +34,55 @@ export const HOTSTAR_DIRECT_MOVIE_URLS: Record<string, string> = {
   'black-panther': 'https://www.hotstar.com/in/movies/black-panther/1660010672',
   'avengers-infinity-war': 'https://www.hotstar.com/in/movies/avengers-infinity-war/1660010677',
   'ant-man-and-the-wasp': 'https://www.hotstar.com/in/movies/ant-man-and-the-wasp/1660010696',
+  'daredevil-season-3': 'https://www.hotstar.com/in/shows/marvels-daredevil/1260091261',
   'captain-marvel': 'https://www.hotstar.com/in/movies/captain-marvel/1260014878',
   'avengers-endgame': 'https://www.hotstar.com/in/movies/avengers-endgame/1260013556',
   'spider-man-far-from-home': 'https://www.hotstar.com/in/movies/spider-man-far-from-home/1271663449',
 
   // Phase 4
+  'wandavision-season-1': 'https://www.hotstar.com/in/shows/wandavision/1260051344',
+  'the-falcon-and-the-winter-soldier-season-1':
+    'https://www.hotstar.com/in/shows/the-falcon-and-the-winter-soldier/1260055670',
+  'loki-season-1': 'https://www.hotstar.com/in/shows/loki/1260063451',
   'black-widow': 'https://www.hotstar.com/in/movies/black-widow/1260067485',
+  'what-if-season-1': 'https://www.hotstar.com/in/shows/what-if/1260066057',
   'shang-chi-and-the-legend-of-the-ten-rings':
     'https://www.hotstar.com/in/movies/shangchi-and-the-legend-of-the-ten-rings/1260072682',
   eternals: 'https://www.hotstar.com/in/movies/eternals/1260077949',
+  'hawkeye-season-1': 'https://www.hotstar.com/in/shows/hawkeye/1260073683',
   'spider-man-no-way-home': 'https://www.hotstar.com/in/movies/spider-man-no-way-home/1271661204',
+  'moon-knight-season-1': 'https://www.hotstar.com/in/shows/moon-knight/1260089681',
   'doctor-strange-in-the-multiverse-of-madness':
     'https://www.hotstar.com/in/movies/doctor-strange-in-the-multiverse-of-madness/1260103761',
+  'ms-marvel-season-1': 'https://www.hotstar.com/in/shows/ms-marvel/1260098459',
   'thor-love-and-thunder': 'https://www.hotstar.com/in/movies/thor-love-and-thunder/1260110008',
+  'werewolf-by-night': 'https://www.hotstar.com/in/movies/werewolf-by-night/1260111093',
   'black-panther-wakanda-forever':
     'https://www.hotstar.com/in/movies/black-panther-wakanda-forever/1260118821',
+  'the-guardians-of-the-galaxy-holiday-special':
+    'https://www.hotstar.com/in/movies/the-guardians-of-the-galaxy-holiday-special/1260111097',
 
   // Phase 5
   'ant-man-and-the-wasp-quantumania':
     'https://www.hotstar.com/in/movies/ant-man-and-the-wasp-quantumania/1260140795',
   'guardians-of-the-galaxy-vol-3':
     'https://www.hotstar.com/in/movies/guardians-of-the-galaxy-vol-3/1260143699',
+  'loki-season-2': 'https://www.hotstar.com/in/shows/loki/1260063451',
   'the-marvels': 'https://www.hotstar.com/in/movies/the-marvels/1260167860',
+  'what-if-season-2': 'https://www.hotstar.com/in/shows/what-if/1260066057',
   'deadpool-and-wolverine': 'https://www.hotstar.com/in/movies/deadpool-and-wolverine/1271305185',
+  'what-if-season-3': 'https://www.hotstar.com/in/shows/what-if/1260066057',
   'captain-america-brave-new-world':
     'https://www.hotstar.com/in/movies/captain-america-brave-new-world/1271337438',
-  thunderbolts: 'https://www.hotstar.com/in/movies/thunderbolts/1271337437',
+  'daredevil-born-again-season-1': 'https://www.hotstar.com/in/shows/daredevil-born-again/1271337449',
 
   // Phase 6
   'the-fantastic-four-first-steps':
     'https://www.hotstar.com/in/movies/the-fantastic-four-first-steps/1271406275',
-  'spider-man-brand-new-day':
-    'https://www.hotstar.com/in/explore?search_query=Spider-Man%20Brand%20New%20Day',
+  'wonder-man-season-1': 'https://www.hotstar.com/in/shows/wonder-man/1271460125',
+  'daredevil-born-again-season-2': 'https://www.hotstar.com/in/shows/daredevil-born-again/1271337449',
+  'visionquest-season-1': 'https://www.hotstar.com/in/explore?search_query=VisionQuest',
+  'avengers-doomsday': 'https://www.hotstar.com/in/explore?search_query=Avengers%20Doomsday',
 };
 
 /**

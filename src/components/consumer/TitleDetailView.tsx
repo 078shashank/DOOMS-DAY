@@ -341,8 +341,8 @@ export function TitleDetailView({
                 {(
                   [
                     { id: 'doomsday', label: 'Doomsday Link' },
+                    { id: 'moments', label: 'End & Post-Credits' },
                     { id: 'recap', label: 'Recap' },
-                    { id: 'moments', label: 'Key Moments' },
                     ...(detail.detailsSnapshot.cast.length > 0 || galleryPaths.length > 0
                       ? [{ id: 'cast' as const, label: 'Cast & Gallery' }]
                       : []),
@@ -390,13 +390,33 @@ export function TitleDetailView({
                             'No Doomsday analysis authored yet. Add editorial notes in Admin > Analysis Content.'}
                         </p>
                         {detail.postCreditNotes && (
-                          <div className="pt-2 border-t border-outline-variant/60">
-                            <span className="font-label text-label-sm uppercase text-tertiary block mb-1">
-                              Post-Credits Breakdown
+                          <div className="pt-2.5 border-t border-outline-variant/60 flex flex-col gap-2">
+                            <span className="font-label text-label-sm uppercase tracking-wider text-tertiary block">
+                              End-Credit &amp; Post-Credit Scenes
                             </span>
-                            <p className="font-body text-body-sm text-on-surface-variant whitespace-pre-line">
-                              {detail.postCreditNotes}
-                            </p>
+                            <div className="flex flex-col gap-2">
+                              {detail.postCreditNotes.split('\n').filter(Boolean).map((line, i) => {
+                                const colonIdx = line.indexOf(':');
+                                const hasHeading = colonIdx > 0 && colonIdx < 42;
+                                return (
+                                  <div
+                                    key={i}
+                                    className="rounded bg-surface-container border border-outline-variant/60 px-3 py-2 text-body-sm text-on-surface-variant leading-relaxed"
+                                  >
+                                    {hasHeading ? (
+                                      <>
+                                        <span className="font-label text-label-sm uppercase tracking-wide text-primary mr-1.5">
+                                          {line.slice(0, colonIdx + 1)}
+                                        </span>
+                                        <span>{line.slice(colonIdx + 1).trim()}</span>
+                                      </>
+                                    ) : (
+                                      line
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -457,11 +477,37 @@ export function TitleDetailView({
                 {tab === 'moments' && (
                   <div className="flex flex-col gap-3">
                     <h3 className="font-title text-title-md text-on-surface">
-                      Post-Credit Notes &amp; Episode Breakdown
+                      End-Credit &amp; Post-Credit Scenes
                     </h3>
-                    <p className="font-body text-body-md text-on-surface-variant whitespace-pre-line">
-                      {detail.postCreditNotes || 'No post-credit scene notes stored for this title yet.'}
-                    </p>
+                    {detail.postCreditNotes ? (
+                      <div className="flex flex-col gap-2.5">
+                        {detail.postCreditNotes.split('\n').filter(Boolean).map((line, i) => {
+                          const colonIdx = line.indexOf(':');
+                          const hasHeading = colonIdx > 0 && colonIdx < 42;
+                          return (
+                            <div
+                              key={i}
+                              className="rounded-md bg-surface-container border border-outline-variant/70 px-3.5 py-2.5 text-body-md text-on-surface-variant leading-relaxed"
+                            >
+                              {hasHeading ? (
+                                <>
+                                  <span className="font-label text-label-sm uppercase tracking-wider text-tertiary block mb-1">
+                                    {line.slice(0, colonIdx)}
+                                  </span>
+                                  <span>{line.slice(colonIdx + 1).trim()}</span>
+                                </>
+                              ) : (
+                                line
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="font-body text-body-md text-on-surface-variant">
+                        No end-credit or post-credit scene notes stored for this title yet.
+                      </p>
+                    )}
                     {detail.detailsSnapshot.episodesSummary.length > 0 && (
                       <div className="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/60 max-h-64 overflow-y-auto">
                         {detail.detailsSnapshot.episodesSummary.map((ep) => (
