@@ -1,0 +1,388 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { ProgressStatus, StreakEntry } from '../../../shared/types';
+import { formatRuntime } from '../../lib/userPreferences';
+import { MediaImage } from '../MediaImage';
+
+interface StreakChallengeViewProps {
+  entries: StreakEntry[];
+  activeTitle: StreakEntry | null;
+  watchedCount: number;
+  totalCount: number;
+  currentStreak: number;
+  longestStreak: number;
+  watchedTodayCount: number;
+  onOpenTitle: (slug: string) => void;
+  onUpdateProgress: (slug: string, status: ProgressStatus) => Promise<void>;
+}
+
+export function StreakChallengeView({
+  entries,
+  activeTitle,
+  watchedCount,
+  totalCount,
+  currentStreak,
+  longestStreak,
+  watchedTodayCount,
+  onOpenTitle,
+  onUpdateProgress,
+}: StreakChallengeViewProps) {
+  const [previewIdx, setPreviewIdx] = useState<number | null>(null);
+  const [backdropIndex, setBackdropIndex] = useState(0);
+  const [fading, setFading] = useState(false);
+  const [markingDone, setMarkingDone] = useState(false);
+  const [showAllStones, setShowAllStones] = useState(false);
+
+  const displayedTitle = useMemo(() => {
+    if (previewIdx !== null && entries[previewIdx]) {
+      return entries[previewIdx];
+    }
+    return activeTitle || entries[0] || null;
+  }, [previewIdx, entries, activeTitle]);
+
+  const nextPreviewTitle = useMemo(() => {
+    if (entries.length <= 1) return null;
+    const currentIndex = displayedTitle
+      ? entries.findIndex((e) => e.slug === displayedTitle.slug)
+      : 0;
+    return entries[(currentIndex + 1) % entries.length] || null;
+  }, [entries, displayedTitle]);
+
+  const backdrops = displayedTitle?.rotationBackdrops || [];
+
+  useEffect(() => {
+    setBackdropIndex(0);
+  }, [displayedTitle?.slug]);
+
+  useEffect(() => {
+    if (backdrops.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setBackdropIndex((i) => (i + 1) % backdrops.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [backdrops.length]);
+
+  const activeBackdrop = backdrops[backdropIndex] || displayedTitle?.posterUrl || null;
+  const primaryAccent = displayedTitle?.theme?.primaryAccent || '#63DCA6';
+  const secondaryAccent = displayedTitle?.theme?.secondaryAccent || '#FFB95F';
+  const leftCount = Math.max(0, totalCount - watchedCount);
+  const todayGoalDone = watchedTodayCount > 0;
+
+  const stones = useMemo(() => {
+    const pct = totalCount > 0 ? watchedCount / totalCount : 0;
+    return [
+      {
+        name: 'First Blood',
+        icon: 'diamond',
+        color: 'text-iron-red',
+        border: 'border-iron-red/50',
+        unlocked: watchedCount >= 1,
+      },
+      {
+        name: '7-Day Streak',
+        icon: 'local_fire_department',
+        color: 'text-iron-gold',
+        border: 'border-iron-gold/50',
+        unlocked: longestStreak >= 7,
+      },
+      {
+        name: 'Infinity Saga',
+        icon: 'public',
+        color: 'text-primary',
+        border: 'border-primary/50',
+        unlocked: pct >= 0.5 && totalCount > 0,
+      },
+      {
+        name: '10+ Watched',
+        icon: 'auto_awesome',
+        color: 'text-thor-electric',
+        border: 'border-thor-electric/50',
+        unlocked: watchedCount >= 10,
+      },
+      {
+        name: '14-Day Fire',
+        icon: 'wb_sunny',
+        color: 'text-strange-mystic',
+        border: 'border-strange-mystic/50',
+        unlocked: longestStreak >= 14,
+      },
+      {
+        name: 'Endgame Ready',
+        icon: 'psychology',
+        color: 'text-panther-vibranium',
+        border: 'border-panther-vibranium/50',
+        unlocked: totalCount > 0 && watchedCount >= totalCount,
+      },
+    ];
+  }, [watchedCount, totalCount, longestStreak]);
+
+  const unlockedCount = stones.filter((s) => s.unlocked).length;
+  const visibleStones = showAllStones ? stones : stones.slice(0, 3);
+
+  function cyclePreviewTheme() {
+    if (entries.length <= 1) return;
+    setFading(true);
+    window.setTimeout(() => {
+      const currentIndex = displayedTitle
+        ? entries.findIndex((e) => e.slug === displayedTitle.slug)
+        : 0;
+      setPreviewIdx((currentIndex + 1) % entries.length);
+      setFading(false);
+    }, 180);
+  }
+
+  async function handleMarkTodayDone() {
+    if (!displayedTitle) return;
+    setMarkingDone(true);
+    try {
+      await onUpdateProgress(displayedTitle.slug, 'watched');
+      setPreviewIdx(null);
+    } finally {
+      setMarkingDone(false);
+    }
+  }
+
+  const nextPreviewShortLabel = useMemo(() => {
+    if (!nextPreviewTitle) return 'Preview Next';
+    const short = nextPreviewTitle.title.split(':')[0].split('—')[0].trim();
+    return `Preview ${short.length > 14 ? short.slice(0, 14).trim() : short}`;
+  }, [nextPreviewTitle]);
+
+  return (
+    <>
+      {/* Full-Bleed Per-Title Cinematic Backdrop (Exact Figma Viewport Layer) */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        {activeBackdrop ? (
+          <img
+            key={activeBackdrop}
+            src={activeBackdrop}
+            alt={displayedTitle ? `${displayedTitle.title} backdrop` : 'Streak backdrop'}
+            referrerPolicy="no-referrer"
+            className={`w-full h-full object-cover ken-burns transition-opacity duration-500 ${
+              fading ? 'opacity-15' : 'opacity-75'
+            }`}
+          />
+        ) : (
+          <div
+            className="w-full h-full opacity-80"
+            style={{
+              background: `radial-gradient(circle at 25% 20%, ${primaryAccent}44 0%, #0B0E11 55%, ${secondaryAccent}33 100%)`,
+            }}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-surface-dim/75 via-surface-dim/85 to-surface-dim" />
+        {/* Animated Theme Particles (Embers) */}
+        <span
+          className="ember absolute bottom-24 left-12 w-1.5 h-1.5 rounded-full bg-iron-gold"
+          style={{ animationDelay: '0s' }}
+        />
+        <span
+          className="ember absolute bottom-32 left-1/3 w-2 h-2 rounded-full bg-iron-red"
+          style={{ animationDelay: '1.1s' }}
+        />
+        <span
+          className="ember absolute bottom-20 right-16 w-1.5 h-1.5 rounded-full bg-iron-gold"
+          style={{ animationDelay: '2.3s' }}
+        />
+        <span
+          className="ember absolute bottom-40 right-1/4 w-1 h-1 rounded-full bg-iron-red"
+          style={{ animationDelay: '0.6s' }}
+        />
+      </div>
+
+      {/* Foreground Content */}
+      <div className="relative z-10 flex flex-col gap-section max-w-md md:max-w-2xl w-full mx-auto">
+        {/* Active Title Theme Banner */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="font-label text-label-sm uppercase tracking-widest text-primary block">
+              {displayedTitle
+                ? `ACTIVE THEME • WATCHING #${String(displayedTitle.order).padStart(2, '0')}`
+                : 'ACTIVE THEME'}
+            </span>
+            <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface uppercase truncate">
+              {displayedTitle ? displayedTitle.title : 'SEED CATALOG TO START'}
+            </h1>
+          </div>
+
+          {entries.length > 1 && (
+            <button
+              type="button"
+              onClick={cyclePreviewTheme}
+              className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full bg-surface-container-high/80 backdrop-blur-md border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-bright transition-colors"
+            >
+              <span>{nextPreviewShortLabel}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Foreground 3D Poster Card + Overlapping Streak Flame */}
+        <section aria-label="Active Title Poster and Streak" className="relative mx-auto w-56 pt-2">
+          <button
+            type="button"
+            disabled={!displayedTitle}
+            onClick={() => displayedTitle && onOpenTitle(displayedTitle.slug)}
+            className="poster-tilt block w-full text-left relative rounded-lg overflow-hidden border-2 border-primary/70 shadow-2xl bg-surface-container-low"
+          >
+            <MediaImage
+              pathOrUrl={displayedTitle?.posterUrl}
+              size="w780"
+              alt={displayedTitle ? `${displayedTitle.title} poster` : 'Active title poster'}
+              theme={displayedTitle?.theme}
+              className="w-full aspect-[2/3] object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-surface-dim via-surface-dim/80 to-transparent">
+              <span className="font-label text-label-sm uppercase text-tertiary block truncate">
+                {displayedTitle
+                  ? `${displayedTitle.saga} • ${formatRuntime(displayedTitle.runtimeMinutes)}`
+                  : 'No active title'}
+              </span>
+            </div>
+          </button>
+
+          {/* Overlapping Streak Flame Badge */}
+          <div className="absolute -top-1 -right-4 rounded-full bg-surface-container-lowest/95 border-2 border-tertiary px-3.5 py-2 flex items-center gap-1.5 shadow-xl">
+            <span
+              className={`material-symbols-outlined material-symbols-filled text-headline-md text-tertiary transition-transform ${
+                todayGoalDone ? 'scale-125' : ''
+              }`}
+              aria-hidden="true"
+            >
+              local_fire_department
+            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-headline text-headline-md tabular-nums text-on-surface">
+                {currentStreak}
+              </span>
+              <span className="font-label text-label-sm uppercase text-tertiary">Days</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Glassmorphism Stats Panel */}
+        <section
+          aria-label="Streak Statistics"
+          className="rounded-lg bg-surface-container-lowest/70 backdrop-blur-md border border-outline-variant/70 p-4 grid grid-cols-4 gap-2 text-center"
+        >
+          <div className="flex flex-col items-center justify-center gap-1">
+            <span className="font-headline text-headline-md tabular-nums text-tertiary">
+              {currentStreak}d
+            </span>
+            <span className="font-label text-label-sm text-on-surface-variant">Streak</span>
+          </div>
+          <div className="flex flex-col items-center justify-center gap-1">
+            <span className="font-headline text-headline-md tabular-nums text-on-surface">
+              {longestStreak}d
+            </span>
+            <span className="font-label text-label-sm text-on-surface-variant">Longest</span>
+          </div>
+          <div className="flex flex-col items-center justify-center gap-1">
+            <div className="relative w-8 h-8 flex items-center justify-center">
+              <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                  className="text-surface-container-highest"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                  strokeDasharray="88"
+                  strokeDashoffset={todayGoalDone ? 0 : 88}
+                  className="text-primary transition-all duration-500"
+                />
+              </svg>
+              <span className="absolute font-mono text-mono-sm text-on-surface">
+                {Math.min(1, watchedTodayCount)}/1
+              </span>
+            </div>
+            <span className="font-label text-label-sm text-on-surface-variant">Today</span>
+          </div>
+          <div className="flex flex-col items-center justify-center gap-1">
+            <span className="font-headline text-headline-md tabular-nums text-on-surface">
+              {leftCount}
+            </span>
+            <span className="font-label text-label-sm text-on-surface-variant">Left</span>
+          </div>
+        </section>
+
+        {/* Hero Completion Button */}
+        <button
+          type="button"
+          disabled={!displayedTitle || markingDone}
+          onClick={handleMarkTodayDone}
+          className={`w-full py-4 px-5 rounded-lg border font-headline text-headline-md tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-lg transition-transform hover:brightness-110 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-iron-gold disabled:opacity-50 ${
+            displayedTitle?.progressStatus === 'watched'
+              ? 'bg-primary text-on-primary border-primary'
+              : 'bg-iron-red text-on-secondary-container border-iron-gold/60'
+          }`}
+        >
+          <span
+            className={`material-symbols-outlined material-symbols-filled text-title-lg ${
+              displayedTitle?.progressStatus === 'watched' ? 'text-on-primary' : 'text-iron-gold'
+            }`}
+            aria-hidden="true"
+          >
+            {displayedTitle?.progressStatus === 'watched' ? 'check_circle' : 'bolt'}
+          </span>
+          <span>
+            {markingDone
+              ? 'UPDATING STREAK...'
+              : displayedTitle?.progressStatus === 'watched'
+                ? `STREAK EXTENDED — ${Math.max(1, currentStreak)} DAYS!`
+                : "MARK TODAY'S WATCH DONE"}
+          </span>
+        </button>
+
+        {/* Infinity Stone Badges */}
+        <section
+          aria-label="Infinity Stone Achievements"
+          className="rounded-lg bg-surface-container-low/85 backdrop-blur-md border border-outline-variant p-3.5 flex flex-col gap-2.5"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="font-title text-title-md text-on-surface">Infinity Stone Badges</h2>
+            <button
+              type="button"
+              onClick={() => setShowAllStones((v) => !v)}
+              className="font-label text-label-sm text-iron-gold hover:underline"
+            >
+              {unlockedCount} / {stones.length} Unlocked
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {visibleStones.map((stone) => (
+              <div
+                key={stone.name}
+                className={`rounded bg-surface-container p-2 text-center border transition-opacity ${
+                  stone.unlocked ? stone.border : `${stone.border} opacity-65`
+                }`}
+              >
+                <span
+                  className={`material-symbols-outlined material-symbols-filled text-title-lg ${stone.color}`}
+                  aria-hidden="true"
+                >
+                  {stone.icon}
+                </span>
+                <p className="font-label text-label-sm text-on-surface mt-1">{stone.name}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* TMDB Attribution Footer */}
+        <footer className="pt-1 pb-2 text-center">
+          <p className="font-body text-body-sm text-on-surface-variant">
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+          </p>
+        </footer>
+      </div>
+    </>
+  );
+}

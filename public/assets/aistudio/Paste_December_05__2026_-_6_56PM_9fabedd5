@@ -1,0 +1,2144 @@
+<!-- Home — Doom Command -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — Doom Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .halftone-bg {
+      background-image: radial-gradient(rgba(99, 220, 166, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col pb-24 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant px-page-margin h-14 flex items-center">
+      <div class="max-w-md md:max-w-5xl w-full mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary-container text-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+          </span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wider text-on-surface">DOOM CLOCK</span>
+        </div>
+
+        <!-- Desktop Inline Nav -->
+        <nav aria-label="Desktop Navigation" class="hidden md:flex items-center gap-6">
+          <a href="../home-doom/HomeDoom.html" aria-current="page" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Home</a>
+          <a href="../battle-plan/BattlePlan.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Battle Plan</a>
+          <a href="../timeline/Timeline.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Timeline</a>
+          <a href="../streak-challenge/StreakChallenge.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface">Streak</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <!-- COMPONENT: badge-dot -->
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread alerts" class="absolute top-2.5 right-2.5 inline-block w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+          </button>
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-4 flex flex-col gap-section max-w-md md:max-w-5xl w-full mx-auto">
+      <!-- Responsive Desktop 2-Column Layout -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-section items-start">
+        <!-- Left Column (Desktop 7 cols) -->
+        <div class="md:col-span-7 flex flex-col gap-section">
+          <!-- Doom Hero Countdown Card -->
+          <section aria-label="Doomsday Ticket Countdown" class="relative rounded-lg overflow-hidden border border-primary/50 bg-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZIS-gmBuyHRmSZ7OlXV6XjDSlFYaMenabvc7ZZwpbWMKaIOF2qNp3ODKQR42gZYF7vjvTx0LAdy6KOkiQJhQmmJb9IscWMLOoltFvZhQEm_lt_EDvlhyhcIVj6z8oE9V6k6VL-3IPTU_2TrC7lPo2IB8u-5NNwANVlzZBW3tbdRfVIWZP56x3HMI3n8NGxhfnZMK-uP-Jay9RGQMg_Tlmy9MDiSjEB-xD_LQXPpKEel9V8b9-cwMBrA" alt="Latverian metallic armor with glowing emerald energy cracks" class="absolute inset-0 w-full h-full object-cover opacity-55">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface-dim via-surface-dim/80 to-surface-dim/35 halftone-bg"></div>
+            <div class="relative p-4 md:p-6 flex flex-col gap-3 md:gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-primary">AVENGERS: DOOMSDAY</span>
+                <!-- COMPONENT: badge-warning -->
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm uppercase tracking-wider">
+                  <span data-design-text-token="label-sm">Tight • +30m/day</span>
+                </span>
+              </div>
+
+              <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+                THE FINAL RECKONING
+              </h1>
+
+              <!-- Live Ticking Countdown -->
+              <div class="grid grid-cols-4 gap-2 md:gap-3 text-center">
+                <div class="rounded bg-surface-container-lowest/85 border border-outline-variant py-2 md:py-3 px-1">
+                  <div id="cd-days" data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-primary">12</div>
+                  <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Days</div>
+                </div>
+                <div class="rounded bg-surface-container-lowest/85 border border-outline-variant py-2 md:py-3 px-1">
+                  <div id="cd-hours" data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-on-surface">15</div>
+                  <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Hrs</div>
+                </div>
+                <div class="rounded bg-surface-container-lowest/85 border border-outline-variant py-2 md:py-3 px-1">
+                  <div id="cd-mins" data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-on-surface">11</div>
+                  <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Min</div>
+                </div>
+                <div class="rounded bg-surface-container-lowest/85 border border-outline-variant py-2 md:py-3 px-1">
+                  <div id="cd-secs" data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-tertiary">49</div>
+                  <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Sec</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1 text-on-surface-variant">
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">theaters</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">AMC Lincoln Sq • Dec 18, 7:00 PM</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Streak at Risk Banner -->
+          <section aria-label="Streak Alert" class="rounded-md bg-error-container/85 border border-error/50 p-3 md:p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-lg text-error shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+              <div class="min-w-0">
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-error-container">Streak at risk today</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-error-container/90">5h 12m left to log today&#39;s watch</p>
+              </div>
+            </div>
+            <a href="../streak-challenge/StreakChallenge.html" class="shrink-0 min-h-[44px] inline-flex items-center px-3.5 rounded bg-error text-on-error font-label text-label-sm uppercase tracking-wider">
+              <span data-design-text-token="label-sm">Log Now</span>
+            </a>
+          </section>
+        </div>
+
+        <!-- Right Column (Desktop 5 cols) -->
+        <div class="md:col-span-5 flex flex-col gap-section">
+          <!-- Telemetry Grid: Titles Left + Streak Flame -->
+          <section aria-label="Marathon Telemetry" class="grid grid-cols-2 gap-gutter-md items-stretch">
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container-low border border-outline-variant p-3.5 flex flex-col justify-between gap-2.5">
+              <header class="flex items-center justify-between gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Titles Left</span>
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">movie</span>
+              </header>
+              <div class="flex items-center gap-1.5">
+                <span data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile tabular-nums text-on-surface">20</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">/ 81 total</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 75%;"></div>
+              </div>
+            </article>
+
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-surface-container-low border border-outline-variant p-3.5 flex flex-col justify-between gap-2.5">
+              <header class="flex items-center justify-between gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Active Streak</span>
+                <span class="material-symbols-outlined text-title-md text-tertiary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+              </header>
+              <div class="flex items-center gap-1.5">
+                <span data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile tabular-nums text-tertiary">14</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Days</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Today: 0 / 1 goal</p>
+            </article>
+          </section>
+
+          <!-- Watch Next (Reads from Today's Battle Plan) -->
+          <section aria-label="Watch Next" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">WATCH NEXT • TODAY&#39;S PLAN</h2>
+              <a href="../battle-plan/BattlePlan.html" data-design-text-token="label-sm" class="min-h-[44px] inline-flex items-center font-label text-label-sm text-primary uppercase tracking-wider">Full Plan →</a>
+            </div>
+
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container border border-primary/50 p-3.5 flex flex-col gap-3">
+              <div class="flex gap-3 items-start">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEyPkcuxZsutI46byuoO7OwIiN8AwPhmVdCjBjVH1hDytZ9JGHxnUvPPcHOZWGO8SYVDN7jIURn9_kFx3m2WVfg4upsdBkG8IcoH178J7C99_w5QO-995ZNfeHJin-FUugFFFZkCoWUOMdO-f18oi-egmUlE8LSKp22QagFnGFCLeeisWrgC49I_0-2VY8CJ8po1cdNXvITEbKdWhDZeAvIkwAbRn_r972b79d_A_ErHC50jYycQ" alt="Loki Season 2 TVA timeline poster" class="w-16 h-24 rounded object-cover shrink-0 border border-tertiary/40">
+                <div class="flex-1 min-w-0 flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-tertiary">Watching Now • #62</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-variant">4h 50m</span>
+                  </div>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Loki — Season 2</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+                    Multiverse Saga • Scheduled for Today&#39;s Battle Plan (Sat, Dec 5).
+                  </p>
+                </div>
+              </div>
+
+              <footer class="flex items-center gap-2 pt-2 border-t border-outline-variant">
+                <a href="https://www.disneyplus.com" target="_blank" rel="noopener noreferrer" class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-transform duration-state-change hover:brightness-110 active:scale-95">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                  <span data-design-text-token="label-lg">Open on Disney+</span>
+                </a>
+                <a href="../streak-challenge/StreakChallenge.html" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-surface-bright">
+                  <span class="material-symbols-outlined text-title-md text-tertiary" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-lg">Check In</span>
+                </a>
+              </footer>
+            </article>
+          </section>
+
+          <!-- Pace Check (Shared Schedule Calculation) -->
+          <section aria-label="Pace Check">
+            <article class="rounded-md bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-2">
+              <header class="flex items-center justify-between gap-2">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Pace Check</h3>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-tertiary">1.7 titles / day</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                You need <strong class="text-on-surface">3.5h/day</strong> to clear all 20 remaining titles (42.0h) before your 6h pre-ticket buffer.
+              </p>
+            </article>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Shared Bottom Navigation (Mobile Only) -->
+    <nav aria-label="Primary Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant">
+      <div class="max-w-md mx-auto h-full grid grid-cols-4">
+        <a href="../home-doom/HomeDoom.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../battle-plan/BattlePlan.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Battle Plan</span>
+        </a>
+        <a href="../timeline/Timeline.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">movie</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Timeline</span>
+        </a>
+        <a href="../streak-challenge/StreakChallenge.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Streak</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var target = new Date('2026-12-18T19:00:00-05:00').getTime();
+      function tick() {
+        var now = Date.now();
+        var diff = Math.max(0, target - now);
+        var d = Math.floor(diff / 86400000);
+        var h = Math.floor((diff % 86400000) / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+        var dEl = document.getElementById('cd-days');
+        var hEl = document.getElementById('cd-hours');
+        var mEl = document.getElementById('cd-mins');
+        var sEl = document.getElementById('cd-secs');
+        if (dEl) dEl.textContent = pad(d);
+        if (hEl) hEl.textContent = pad(h);
+        if (mEl) mEl.textContent = pad(m);
+        if (sEl) sEl.textContent = pad(s);
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Battle Plan — Schedule -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Battle Plan — Doom Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes rebalanceFlash {
+      0% { opacity: 0.4; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .rebalance-anim { animation: rebalanceFlash 320ms cubic-bezier(0.2, 0, 0, 1); }
+    @media (prefers-reduced-motion: reduce) {
+      .rebalance-anim { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col pb-24 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant px-page-margin h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wider text-on-surface">DOOM CLOCK</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+          <!-- COMPONENT: badge-dot -->
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread alerts" class="absolute top-2.5 right-2.5 inline-block w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+        </button>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-4 flex flex-col gap-section max-w-md w-full mx-auto">
+      <!-- Battle Plan Header & Telemetry -->
+      <section aria-label="Schedule Summary" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">BATTLE PLAN</h1>
+          <!-- COMPONENT: badge-warning -->
+          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm uppercase tracking-wider">
+            <span data-design-text-token="label-sm">Tight • +30m/day</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-2.5">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Days Left</div>
+            <div data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-on-surface">12</div>
+          </div>
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-2.5">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Remaining</div>
+            <div data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-on-surface">42.0h</div>
+          </div>
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-2.5">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Needed/Day</div>
+            <div data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-tertiary">3.5h</div>
+          </div>
+        </div>
+
+        <!-- Budget & Buffer Controls -->
+        <div class="rounded-md bg-surface-container-low border border-outline-variant p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Daily Watch Budget</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">Weekdays 3h • Weekends 6h • Buffer 6h</span>
+          </div>
+          <!-- COMPONENT: button-primary -->
+          <button id="replan-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-transform duration-state-change hover:brightness-110 active:scale-95">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">autorenew</span>
+            <span data-design-text-token="label-lg">Re-plan</span>
+          </button>
+        </div>
+
+        <!-- Diff Summary Banner (revealed on Re-plan) -->
+        <div id="replan-diff" class="hidden rounded-md bg-primary-container/25 border border-primary/50 px-3 py-2 flex items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Re-balanced: #62–#64 shifted into Sat Dec 5 &amp; Sun Dec 6 weekend slots.</span>
+          <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">done_all</span>
+        </div>
+
+        <!-- View Toggle & Export .ics -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex rounded-full bg-surface-container-low border border-outline-variant p-0.5" role="tablist" aria-label="Schedule view mode">
+            <button id="tab-list" role="tab" aria-selected="true" type="button" class="min-h-[44px] px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase">
+              <span data-design-text-token="label-sm">List</span>
+            </button>
+            <button id="tab-cal" role="tab" aria-selected="false" type="button" class="min-h-[44px] px-4 py-1.5 rounded-full text-on-surface-variant font-label text-label-sm uppercase hover:text-on-surface">
+              <span data-design-text-token="label-sm">Calendar</span>
+            </button>
+          </div>
+
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm transition-colors duration-state-change hover:bg-surface-bright">
+            <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">calendar_add_on</span>
+            <span data-design-text-token="label-sm">Export .ics</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- List View Panel -->
+      <section id="panel-list" aria-label="Daily Battle Plan List" class="flex flex-col gap-3">
+        <!-- Missed Day Card (Earliest Unfinished Title #62 on Fri Dec 4) -->
+        <article class="relative overflow-hidden rounded-md bg-error-container/35 border border-error/60 p-3.5 flex flex-col gap-2">
+          <svg class="absolute right-0 top-0 h-full w-24 text-error/20 pointer-events-none" viewBox="0 0 100 120" fill="none" aria-hidden="true">
+            <path d="M60 0 L45 35 L65 55 L35 90 L55 120" stroke="currentColor" stroke-width="2.5"></path>
+          </svg>
+          <div class="flex items-center justify-between gap-2 relative">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-error">MISSED • FRI DEC 4</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-error-container">4h 50m overdue</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 relative">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">#62 Loki — Season 2</p>
+            <button type="button" class="min-h-[44px] px-3.5 rounded bg-error text-on-error font-label text-label-sm uppercase">Absorb</button>
+          </div>
+        </article>
+
+        <!-- Today's Highlighted Card (Sat Dec 5 = Weekend 6h Budget) -->
+        <article class="rounded-md bg-surface-container border-2 border-primary p-3.5 flex flex-col gap-3">
+          <header class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-primary"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-primary">TODAY • SAT DEC 5 (6H WEEKEND)</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-variant">1 title • 4h 50m</span>
+          </header>
+
+          <!-- Item 1: #62 Loki Season 2 -->
+          <div class="rounded bg-surface-container-low border border-primary/50 p-2.5 flex items-center gap-3">
+            <span class="material-symbols-outlined text-body-md text-outline cursor-grab" aria-hidden="true">drag_indicator</span>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEyPkcuxZsutI46byuoO7OwIiN8AwPhmVdCjBjVH1hDytZ9JGHxnUvPPcHOZWGO8SYVDN7jIURn9_kFx3m2WVfg4upsdBkG8IcoH178J7C99_w5QO-995ZNfeHJin-FUugFFFZkCoWUOMdO-f18oi-egmUlE8LSKp22QagFnGFCLeeisWrgC49I_0-2VY8CJ8po1cdNXvITEbKdWhDZeAvIkwAbRn_r972b79d_A_ErHC50jYycQ" alt="Loki Season 2 backdrop thumbnail" class="w-14 h-10 rounded-sm object-cover shrink-0 border border-tertiary/40">
+            <div class="flex-1 min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">#62 Loki — Season 2</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-tertiary">Watching • 4h 50m</p>
+            </div>
+            <a href="https://www.disneyplus.com" target="_blank" rel="noopener noreferrer" aria-label="Open Loki Season 2 on Disney+" class="inline-flex items-center justify-center w-11 h-11 rounded bg-primary text-on-primary shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            </a>
+          </div>
+
+          <a href="../streak-challenge/StreakChallenge.html" class="w-full min-h-[44px] inline-flex items-center justify-between px-3 py-2 rounded bg-primary-container/25 border border-primary/40 text-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Open Today&#39;s Streak Check-in</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <!-- Tomorrow's Card (Sun Dec 6 = Weekend 6h Budget, Strict Timeline Order #63 & #64) -->
+        <article class="rounded-md bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-2.5">
+          <header class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">SUN • DEC 6 (6H WEEKEND)</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface-variant">2 titles • 5h 45m</span>
+          </header>
+
+          <div class="rounded bg-surface-container p-2.5 flex items-center gap-3 border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAp3HnwbFkUWinB0pXtN_BuCBB7e5E07CzCJwCCYSXMU74hkSN28VMiWezOheeL52GmBtD8qa11xd9CZQS6kyjL9xw6o87IZcaJfATgeAl7mKwwZUOiIq4Lo7cDQMMBY5B_ioa-8NuMqa7mfOTgCNXv2ac13cyKiE4e3k8Hu2VemDiPPgrhbhZAgP6MpGWreFAhmE16bYgg2GXX5wx0e4nIyRlkcsqLRIsz-Q1RWpP8YT4R" alt="Echo thumbnail" class="w-14 h-10 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">#63 Echo — Season 1</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Series • 5 eps • 3h 37m</p>
+            </div>
+          </div>
+
+          <div class="rounded bg-surface-container p-2.5 flex items-center gap-3 border border-iron-red/50">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGiFtZot3_rPjbEF8ZAkVFqVlImpf75npRrhLZfcs8Uxvhx73aFAhQv-ki_jpKZcIH8U9C9GRyxwhuqT-w2LxkOG7uPKqCUx0lGoqe6TQOI6C-RaTNtv8i86-t-XwGn_DQ4jWv704K7vW8uirl5UQ--eH1YcuOOF-Unw6_-E0PZ9AW1SBBmifcNa92ckj0d2dFriu48pPj448pFV-vnIziSooJptzLDcgQetjTyi1IkruBCmfAeQMwXZY" alt="Deadpool &amp; Wolverine thumbnail" class="w-14 h-10 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">#64 Deadpool &amp; Wolverine</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Movie • 2h 08m</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Calendar View Panel (Dec 2026: Sun Nov 29 – Sat Dec 5, Dec 5 = Saturday) -->
+      <section id="panel-cal" hidden aria-label="Battle Plan Calendar Grid" class="rounded-md bg-surface-container-low border border-outline-variant p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">December 2026</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Ticket: Fri Dec 18</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">S</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">M</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">T</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">W</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">T</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">F</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">S</span>
+          <div class="p-2 rounded bg-surface-container text-outline font-mono text-mono-sm">29</div>
+          <div class="p-2 rounded bg-surface-container text-outline font-mono text-mono-sm">30</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">1</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">2</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">3</div>
+          <div class="p-2 rounded bg-error-container/60 text-error font-mono text-mono-sm">4</div>
+          <div class="p-2 rounded bg-primary text-on-primary font-mono text-mono-sm font-bold">5</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">6</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">7</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">8</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">9</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">10</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">11</div>
+          <div class="p-2 rounded bg-surface-container-high text-on-surface font-mono text-mono-sm">12</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary Navigation" class="fixed bottom-0 inset-x-0 z-40 h-16 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant">
+      <div class="max-w-md mx-auto h-full grid grid-cols-4">
+        <a href="../home-doom/HomeDoom.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../battle-plan/BattlePlan.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Battle Plan</span>
+        </a>
+        <a href="../timeline/Timeline.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">movie</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Timeline</span>
+        </a>
+        <a href="../streak-challenge/StreakChallenge.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Streak</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var tabList = document.getElementById('tab-list');
+      var tabCal = document.getElementById('tab-cal');
+      var panelList = document.getElementById('panel-list');
+      var panelCal = document.getElementById('panel-cal');
+      var replanBtn = document.getElementById('replan-btn');
+      var replanDiff = document.getElementById('replan-diff');
+
+      if (tabList && tabCal && panelList && panelCal) {
+        tabList.addEventListener('click', function () {
+          tabList.setAttribute('aria-selected', 'true');
+          tabCal.setAttribute('aria-selected', 'false');
+          tabList.className = 'px-3.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase';
+          tabCal.className = 'px-3.5 py-1 rounded-full text-on-surface-variant font-label text-label-sm uppercase hover:text-on-surface';
+          panelList.hidden = false;
+          panelCal.hidden = true;
+        });
+        tabCal.addEventListener('click', function () {
+          tabCal.setAttribute('aria-selected', 'true');
+          tabList.setAttribute('aria-selected', 'false');
+          tabCal.className = 'px-3.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase';
+          tabList.className = 'px-3.5 py-1 rounded-full text-on-surface-variant font-label text-label-sm uppercase hover:text-on-surface';
+          panelCal.hidden = false;
+          panelList.hidden = true;
+        });
+      }
+
+      if (replanBtn && replanDiff && panelList) {
+        replanBtn.addEventListener('click', function () {
+          replanDiff.classList.remove('hidden');
+          panelList.classList.remove('rebalance-anim');
+          void panelList.offsetWidth;
+          panelList.classList.add('rebalance-anim');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Streak & Challenge -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Streak &amp; Challenge — Doom Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.08) translate3d(-1%, -1%, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+    @keyframes emberRise {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      20% { opacity: 0.85; }
+      100% { transform: translateY(-160px) scale(0.4); opacity: 0; }
+    }
+    .ken-burns { animation: kenBurns 24s ease-in-out infinite; }
+    .ember { animation: emberRise 4s ease-out infinite; }
+    .poster-tilt { transition: transform 220ms ease-out; transform-style: preserve-3d; }
+    .poster-tilt:hover { transform: perspective(800px) rotateY(-5deg) rotateX(3deg) scale(1.02); }
+    @media (prefers-reduced-motion: reduce) {
+      .ken-burns, .ember { animation: none; }
+      .poster-tilt:hover { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col pb-24 relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Full-Bleed Per-Title Cinematic Backdrop -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+      <img id="streak-backdrop" src="https://lh3.googleusercontent.com/aida/ALJJyrDEyPkcuxZsutI46byuoO7OwIiN8AwPhmVdCjBjVH1hDytZ9JGHxnUvPPcHOZWGO8SYVDN7jIURn9_kFx3m2WVfg4upsdBkG8IcoH178J7C99_w5QO-995ZNfeHJin-FUugFFFZkCoWUOMdO-f18oi-egmUlE8LSKp22QagFnGFCLeeisWrgC49I_0-2VY8CJ8po1cdNXvITEbKdWhDZeAvIkwAbRn_r972b79d_A_ErHC50jYycQ" alt="Loki Season 2 TVA timeline backdrop" class="w-full h-full object-cover ken-burns transition-opacity duration-theme-crossfade opacity-75">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface-dim/75 via-surface-dim/85 to-surface-dim"></div>
+      <!-- Animated Theme Particles (Embers) -->
+      <span class="ember absolute bottom-24 left-12 w-1.5 h-1.5 rounded-full bg-iron-gold" style="animation-delay: 0s;"></span>
+      <span class="ember absolute bottom-32 left-1/3 w-2 h-2 rounded-full bg-iron-red" style="animation-delay: 1.1s;"></span>
+      <span class="ember absolute bottom-20 right-16 w-1.5 h-1.5 rounded-full bg-iron-gold" style="animation-delay: 2.3s;"></span>
+      <span class="ember absolute bottom-40 right-1/4 w-1 h-1 rounded-full bg-iron-red" style="animation-delay: 0.6s;"></span>
+    </div>
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest/85 backdrop-blur-md border-b border-outline-variant px-page-margin h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wider text-on-surface">DOOM CLOCK</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+          <!-- COMPONENT: badge-dot -->
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread alerts" class="absolute top-2.5 right-2.5 inline-block w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+        </button>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 px-page-margin pt-4 flex flex-col gap-section max-w-md w-full mx-auto">
+      <!-- Active Title Theme Banner -->
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-primary">ACTIVE THEME • WATCHING #62</span>
+          <h1 id="theme-title" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">LOKI — SEASON 2</h1>
+        </div>
+        <button id="switch-theme-btn" type="button" class="min-h-[44px] px-3.5 py-2 rounded-full bg-surface-container-high/80 backdrop-blur-md border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-bright">
+          <span data-design-text-token="label-sm">Preview Iron Man</span>
+        </button>
+      </div>
+
+      <!-- Foreground 3D Poster Card + Overlapping Streak Flame -->
+      <section aria-label="Active Title Poster and Streak" class="relative mx-auto w-56 pt-2">
+        <div class="poster-tilt relative rounded-lg overflow-hidden border-2 border-primary/70 shadow-2xl bg-surface-container-low">
+          <img id="streak-poster" src="https://lh3.googleusercontent.com/aida/ALJJyrDEyPkcuxZsutI46byuoO7OwIiN8AwPhmVdCjBjVH1hDytZ9JGHxnUvPPcHOZWGO8SYVDN7jIURn9_kFx3m2WVfg4upsdBkG8IcoH178J7C99_w5QO-995ZNfeHJin-FUugFFFZkCoWUOMdO-f18oi-egmUlE8LSKp22QagFnGFCLeeisWrgC49I_0-2VY8CJ8po1cdNXvITEbKdWhDZeAvIkwAbRn_r972b79d_A_ErHC50jYycQ" alt="Loki Season 2 TVA timeline poster" class="w-full aspect-[2/3] object-cover">
+          <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-surface-dim via-surface-dim/80 to-transparent">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-tertiary">Multiverse Saga • 4h 50m</span>
+          </div>
+        </div>
+
+        <!-- Overlapping Streak Flame Badge -->
+        <div class="absolute -top-1 -right-4 rounded-full bg-surface-container-lowest/95 border-2 border-tertiary px-3.5 py-2 flex items-center gap-1.5 shadow-xl">
+          <span id="streak-flame" class="material-symbols-outlined text-headline-md text-tertiary transition-transform duration-state-change" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <div class="flex flex-col leading-none">
+            <span id="streak-count" data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-on-surface">14</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-tertiary">Days</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Glassmorphism Stats Panel -->
+      <section aria-label="Streak Statistics" class="rounded-lg bg-surface-container-lowest/70 backdrop-blur-md border border-outline-variant/70 p-4 grid grid-cols-4 gap-2 text-center">
+        <div class="flex flex-col items-center justify-center gap-1">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-tertiary">14d</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Streak</span>
+        </div>
+        <div class="flex flex-col items-center justify-center gap-1">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-on-surface">21d</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Longest</span>
+        </div>
+        <div class="flex flex-col items-center justify-center gap-1">
+          <div class="relative w-8 h-8 flex items-center justify-center">
+            <svg class="w-8 h-8 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="3.5" class="text-surface-container-highest"></circle>
+              <circle id="goal-ring" cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="88" stroke-dashoffset="88" class="text-primary" style="transform-box: fill-box; transform-origin: center;"></circle>
+            </svg>
+            <span id="goal-text" data-design-text-token="mono-sm" class="absolute font-mono text-mono-sm text-on-surface">0/1</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Today</span>
+        </div>
+        <div class="flex flex-col items-center justify-center gap-1">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-on-surface">20</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Left</span>
+        </div>
+      </section>
+
+      <!-- Hero Completion Button -->
+      <button id="mark-done-btn" type="button" class="w-full py-4 px-5 rounded-lg bg-iron-red text-on-secondary-container border border-iron-gold/60 font-headline text-headline-md tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-lg transition-transform duration-state-change hover:brightness-110 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-iron-gold">
+        <span class="material-symbols-outlined text-title-lg text-iron-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+        <span id="mark-done-label" data-design-text-token="headline-md">MARK TODAY&#39;S WATCH DONE</span>
+      </button>
+
+      <!-- Infinity Stone Badges -->
+      <section aria-label="Infinity Stone Achievements" class="rounded-lg bg-surface-container-low/85 backdrop-blur-md border border-outline-variant p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Infinity Stone Badges</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-iron-gold">3 / 6 Unlocked</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded bg-surface-container p-2 text-center border border-iron-red/50">
+            <span class="material-symbols-outlined text-title-lg text-iron-red" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">diamond</span>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface mt-1">First Blood</p>
+          </div>
+          <div class="rounded bg-surface-container p-2 text-center border border-iron-gold/50">
+            <span class="material-symbols-outlined text-title-lg text-iron-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface mt-1">7-Day Streak</p>
+          </div>
+          <div class="rounded bg-surface-container p-2 text-center border border-primary/50">
+            <span class="material-symbols-outlined text-title-lg text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">public</span>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface mt-1">Infinity Saga</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TMDB Attribution Footer -->
+      <footer class="pt-1 pb-2 text-center">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
+      </footer>
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary Navigation" class="fixed bottom-0 inset-x-0 z-40 h-16 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant">
+      <div class="max-w-md mx-auto h-full grid grid-cols-4">
+        <a href="../home-doom/HomeDoom.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../battle-plan/BattlePlan.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Battle Plan</span>
+        </a>
+        <a href="../timeline/Timeline.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">movie</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Timeline</span>
+        </a>
+        <a href="../streak-challenge/StreakChallenge.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Streak</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script data-stitch-original-script="873112260271f258===../../images/ironman_backdrop.jpg|||b6168195cb1e1a4e===../../images/loki_backdrop.jpg">
+    (function () {
+      var btn = document.getElementById('mark-done-btn');
+      var label = document.getElementById('mark-done-label');
+      var countEl = document.getElementById('streak-count');
+      var flameEl = document.getElementById('streak-flame');
+      var goalRing = document.getElementById('goal-ring');
+      var goalText = document.getElementById('goal-text');
+      var switchBtn = document.getElementById('switch-theme-btn');
+      var backdrop = document.getElementById('streak-backdrop');
+      var titleEl = document.getElementById('theme-title');
+      var done = false;
+      var isLoki = false;
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          if (done) return;
+          done = true;
+          if (countEl) countEl.textContent = '15';
+          if (goalText) goalText.textContent = '1/1';
+          if (goalRing) goalRing.setAttribute('stroke-dashoffset', '0');
+          if (flameEl) flameEl.style.transform = 'scale(1.35)';
+          if (label) label.textContent = 'STREAK EXTENDED — 15 DAYS!';
+          btn.classList.remove('bg-iron-red');
+          btn.classList.add('bg-primary', 'text-on-primary');
+        });
+      }
+
+      if (switchBtn && backdrop && titleEl) {
+        switchBtn.addEventListener('click', function () {
+          isLoki = !isLoki;
+          backdrop.style.opacity = '0.15';
+          setTimeout(function () {
+            backdrop.src = isLoki ? 'https://lh3.googleusercontent.com/aida/ALJJyrAGiFtZot3_rPjbEF8ZAkVFqVlImpf75npRrhLZfcs8Uxvhx73aFAhQv-ki_jpKZcIH8U9C9GRyxwhuqT-w2LxkOG7uPKqCUx0lGoqe6TQOI6C-RaTNtv8i86-t-XwGn_DQ4jWv704K7vW8uirl5UQ--eH1YcuOOF-Unw6_-E0PZ9AW1SBBmifcNa92ckj0d2dFriu48pPj448pFV-vnIziSooJptzLDcgQetjTyi1IkruBCmfAeQMwXZY' : 'https://lh3.googleusercontent.com/aida/ALJJyrDEyPkcuxZsutI46byuoO7OwIiN8AwPhmVdCjBjVH1hDytZ9JGHxnUvPPcHOZWGO8SYVDN7jIURn9_kFx3m2WVfg4upsdBkG8IcoH178J7C99_w5QO-995ZNfeHJin-FUugFFFZkCoWUOMdO-f18oi-egmUlE8LSKp22QagFnGFCLeeisWrgC49I_0-2VY8CJ8po1cdNXvITEbKdWhDZeAvIkwAbRn_r972b79d_A_ErHC50jYycQ';
+            titleEl.textContent = isLoki ? 'IRON MAN (2008)' : 'LOKI — SEASON 2';
+            switchBtn.querySelector('span').textContent = isLoki ? 'Preview Loki' : 'Preview Iron Man';
+            backdrop.style.opacity = '0.75';
+          }, 260);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- MCU Timeline -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCU Timeline — Doom Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col pb-24 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant px-page-margin h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wider text-on-surface">DOOM CLOCK</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+          <!-- COMPONENT: badge-dot -->
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread alerts" class="absolute top-2.5 right-2.5 inline-block w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+        </button>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-4 flex flex-col gap-section max-w-md w-full mx-auto">
+      <div class="flex items-center justify-between">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">MCU TIMELINE</h1>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">61 / 81 Watched</span>
+      </div>
+
+      <!-- Search & Filters -->
+      <section aria-label="Timeline Filters" class="flex flex-col gap-2.5">
+        <div class="relative">
+          <span class="material-symbols-outlined text-title-md text-outline absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search MCU titles" placeholder="Search 81 MCU titles..." class="w-full min-h-[44px] pl-10 pr-3 py-2.5 rounded-md bg-surface-container-low border border-outline-variant text-on-surface placeholder-outline font-body text-body-md focus:border-primary focus:ring-0">
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- COMPONENT: chip-filter-selected -->
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="shrink-0 min-h-[44px] inline-flex items-center px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase">
+            <span data-design-text-token="label-sm">All</span>
+          </button>
+          <!-- COMPONENT: chip-action -->
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="shrink-0 min-h-[44px] inline-flex items-center px-4 py-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm uppercase">
+            <span data-design-text-token="label-sm">Movies</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="shrink-0 min-h-[44px] inline-flex items-center px-4 py-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm uppercase">
+            <span data-design-text-token="label-sm">Series</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="shrink-0 min-h-[44px] inline-flex items-center px-4 py-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm uppercase">
+            <span data-design-text-token="label-sm">One-Shots</span>
+          </button>
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="shrink-0 min-h-[44px] inline-flex items-center px-4 py-2 rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm uppercase">
+            <span data-design-text-token="label-sm">Specials</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Collapsible Saga: Infinity Saga -->
+      <details open class="flex flex-col gap-2">
+        <summary class="list-none cursor-pointer min-h-[44px] flex items-center justify-between py-2 border-b border-outline-variant">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-tertiary" aria-hidden="true">expand_more</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">THE INFINITY SAGA</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">41 / 41</span>
+        </summary>
+
+        <div class="flex flex-col gap-2.5 pt-2">
+          <!-- Row 01: Eyes of Wakanda (Watched) -->
+          <article class="rounded-md bg-surface-container-low border border-outline-variant/60 p-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAp3HnwbFkUWinB0pXtN_BuCBB7e5E07CzCJwCCYSXMU74hkSN28VMiWezOheeL52GmBtD8qa11xd9CZQS6kyjL9xw6o87IZcaJfATgeAl7mKwwZUOiIq4Lo7cDQMMBY5B_ioa-8NuMqa7mfOTgCNXv2ac13cyKiE4e3k8Hu2VemDiPPgrhbhZAgP6MpGWreFAhmE16bYgg2GXX5wx0e4nIyRlkcsqLRIsz-Q1RWpP8YT4R" alt="Eyes of Wakanda thumbnail" class="w-12 h-16 rounded-sm object-cover shrink-0 border border-panther-vibranium/50">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">#01</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">Watched</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Eyes of Wakanda</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Series • 4 eps • 2h 00m</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="https://www.disneyplus.com" target="_blank" rel="noopener noreferrer" aria-label="Open Eyes of Wakanda on Disney+" class="inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container-high border border-outline-variant text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+              </a>
+              <button type="button" aria-label="Eyes of Wakanda watched" class="status-toggle inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
+                <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Row 02: Captain America (Watched) -->
+          <article class="rounded-md bg-surface-container-low border border-outline-variant/60 p-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAp3HnwbFkUWinB0pXtN_BuCBB7e5E07CzCJwCCYSXMU74hkSN28VMiWezOheeL52GmBtD8qa11xd9CZQS6kyjL9xw6o87IZcaJfATgeAl7mKwwZUOiIq4Lo7cDQMMBY5B_ioa-8NuMqa7mfOTgCNXv2ac13cyKiE4e3k8Hu2VemDiPPgrhbhZAgP6MpGWreFAhmE16bYgg2GXX5wx0e4nIyRlkcsqLRIsz-Q1RWpP8YT4R" alt="Captain America poster" class="w-12 h-16 rounded-sm object-cover shrink-0 border border-cap-navy/60">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">#02</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">Watched</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Captain America: First Avenger</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Movie • 2h 04m</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="https://www.disneyplus.com" target="_blank" rel="noopener noreferrer" aria-label="Open Captain America on Disney+" class="inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container-high border border-outline-variant text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+              </a>
+              <button type="button" aria-label="Captain America watched" class="status-toggle inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container">
+                <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </details>
+
+      <!-- Collapsible Saga: Multiverse Saga -->
+      <details open class="flex flex-col gap-2">
+        <summary class="list-none cursor-pointer min-h-[44px] flex items-center justify-between py-2 border-b border-outline-variant">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">expand_more</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">THE MULTIVERSE SAGA</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">20 / 40</span>
+        </summary>
+
+        <div class="flex flex-col gap-2.5 pt-2">
+          <!-- Row 62: Loki Season 2 (Watching) -->
+          <article class="rounded-md bg-surface-container border border-primary/60 p-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDEyPkcuxZsutI46byuoO7OwIiN8AwPhmVdCjBjVH1hDytZ9JGHxnUvPPcHOZWGO8SYVDN7jIURn9_kFx3m2WVfg4upsdBkG8IcoH178J7C99_w5QO-995ZNfeHJin-FUugFFFZkCoWUOMdO-f18oi-egmUlE8LSKp22QagFnGFCLeeisWrgC49I_0-2VY8CJ8po1cdNXvITEbKdWhDZeAvIkwAbRn_r972b79d_A_ErHC50jYycQ" alt="Loki Season 2 thumbnail" class="w-12 h-16 rounded-sm object-cover shrink-0 border border-tertiary/40">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-tertiary">#62</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm uppercase">Watching</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Loki — Season 2</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Series • 6 eps • 4h 50m</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="https://www.disneyplus.com" target="_blank" rel="noopener noreferrer" aria-label="Open Loki Season 2 on Disney+" class="inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container-high border border-outline-variant text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+              </a>
+              <button type="button" aria-label="Mark Loki Season 2 watched" class="status-toggle inline-flex items-center justify-center w-11 h-11 rounded bg-primary text-on-primary transition-transform duration-state-change active:scale-90">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Row 63: Echo (To Watch) -->
+          <article class="rounded-md bg-surface-container-low border border-outline-variant p-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGiFtZot3_rPjbEF8ZAkVFqVlImpf75npRrhLZfcs8Uxvhx73aFAhQv-ki_jpKZcIH8U9C9GRyxwhuqT-w2LxkOG7uPKqCUx0lGoqe6TQOI6C-RaTNtv8i86-t-XwGn_DQ4jWv704K7vW8uirl5UQ--eH1YcuOOF-Unw6_-E0PZ9AW1SBBmifcNa92ckj0d2dFriu48pPj448pFV-vnIziSooJptzLDcgQetjTyi1IkruBCmfAeQMwXZY" alt="Echo thumbnail" class="w-12 h-16 rounded-sm object-cover shrink-0 border border-outline-variant">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">#63</span>
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm uppercase">To Watch</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Echo — Season 1</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Series • 5 eps • 3h 37m</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="https://www.disneyplus.com" target="_blank" rel="noopener noreferrer" aria-label="Open Echo on Disney+" class="inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container-high border border-outline-variant text-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+              </a>
+              <button type="button" aria-label="Mark Echo watched" class="status-toggle inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant transition-transform duration-state-change active:scale-90">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">radio_button_unchecked</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </details>
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary Navigation" class="fixed bottom-0 inset-x-0 z-40 h-16 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant">
+      <div class="max-w-md mx-auto h-full grid grid-cols-4">
+        <a href="../home-doom/HomeDoom.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../battle-plan/BattlePlan.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Battle Plan</span>
+        </a>
+        <a href="../timeline/Timeline.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">movie</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Timeline</span>
+        </a>
+        <a href="../streak-challenge/StreakChallenge.html" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Streak</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var toggles = document.querySelectorAll('.status-toggle');
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (!icon) return;
+          var isDone = icon.textContent.trim() === 'check_circle';
+          icon.textContent = isDone ? 'radio_button_unchecked' : 'check_circle';
+          icon.style.fontVariationSettings = isDone ? '' : "'FILL' 1";
+          btn.className = isDone
+            ? 'status-toggle inline-flex items-center justify-center w-11 h-11 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant transition-transform duration-state-change active:scale-90'
+            : 'status-toggle inline-flex items-center justify-center w-11 h-11 rounded bg-primary-container text-on-primary-container transition-transform duration-state-change active:scale-90';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Sign In — Doom Clock -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Doom Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .halftone-bg {
+      background-image: radial-gradient(rgba(99, 220, 166, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col justify-center px-page-margin py-8 relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Subtle Doom Atmospheric Backdrop -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZIS-gmBuyHRmSZ7OlXV6XjDSlFYaMenabvc7ZZwpbWMKaIOF2qNp3ODKQR42gZYF7vjvTx0LAdy6KOkiQJhQmmJb9IscWMLOoltFvZhQEm_lt_EDvlhyhcIVj6z8oE9V6k6VL-3IPTU_2TrC7lPo2IB8u-5NNwANVlzZBW3tbdRfVIWZP56x3HMI3n8NGxhfnZMK-uP-Jay9RGQMg_Tlmy9MDiSjEB-xD_LQXPpKEel9V8b9-cwMBrA" alt="Latverian metallic armor backdrop" class="w-full h-full object-cover opacity-30">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface-dim/80 via-surface-dim/90 to-surface-dim halftone-bg"></div>
+    </div>
+
+    <!-- Centered Auth Card -->
+    <main class="relative z-10 max-w-md w-full mx-auto flex flex-col gap-6">
+      <!-- Brand Header -->
+      <header class="flex flex-col items-center text-center gap-2">
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-primary-container text-on-primary-container border border-primary/50">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile tracking-wider text-on-surface">
+          DOOM CLOCK
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+          Sign in to sync your MCU timeline, Battle Plan, and daily streak across devices.
+        </p>
+      </header>
+
+      <!-- Auth Form Container -->
+      <section aria-label="Sign in options" class="rounded-lg bg-surface-container-low/95 backdrop-blur-md border border-outline-variant p-5 flex flex-col gap-4">
+        <!-- Google OAuth Button -->
+        <button id="google-signin-btn" type="button" class="w-full inline-flex items-center justify-center gap-3 px-4 py-3 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-surface-bright active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.5 3.6-5.4 3.6-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.2 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Continue with Google</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px bg-outline-variant"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-outline">Or with email</span>
+          <div class="flex-1 h-px bg-outline-variant"></div>
+        </div>
+
+        <!-- Email & Password Form -->
+        <form id="signin-form" class="flex flex-col gap-4" novalidate>
+          <div class="flex flex-col gap-1.5">
+            <label for="email-input" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+              Email Address
+            </label>
+            <input id="email-input" type="email" autocomplete="email" required placeholder="tony@starkindustries.com" class="w-full px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body text-body-md focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="password-input" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+                Password
+              </label>
+              <a href="#forgot-password" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">
+                Forgot password?
+              </a>
+            </div>
+            <div class="relative">
+              <input id="password-input" type="password" autocomplete="current-password" required placeholder="Enter your password" class="w-full pl-3.5 pr-11 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body text-body-md focus:border-primary focus:ring-0">
+              <button id="toggle-password-btn" type="button" aria-label="Show password" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                <span id="toggle-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-transform duration-state-change hover:brightness-110 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span data-design-text-token="label-lg">Sign In to Marathon</span>
+          </button>
+        </form>
+
+        <!-- Inline Status Feedback -->
+        <p id="auth-status" role="status" class="hidden text-center font-body text-body-sm text-primary"></p>
+      </section>
+
+      <!-- Footer Switch -->
+      <footer class="text-center flex flex-col gap-2">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          New to the challenge?
+          <a href="../auth-signup/SignUp.html" class="font-semibold text-primary hover:underline">Create an account</a>
+        </p>
+        <a href="../home-doom/HomeDoom.html" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-outline hover:text-on-surface min-h-[44px] inline-flex items-center justify-center">
+          Continue as guest →
+        </a>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-outline">
+          <a href="../legal-terms/Terms.html" class="hover:text-on-surface underline">Terms</a> • <a href="../legal-privacy/Privacy.html" class="hover:text-on-surface underline">Privacy</a>
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('toggle-password-btn');
+      var toggleIcon = document.getElementById('toggle-password-icon');
+      var pwInput = document.getElementById('password-input');
+      var form = document.getElementById('signin-form');
+      var googleBtn = document.getElementById('google-signin-btn');
+      var statusEl = document.getElementById('auth-status');
+
+      if (toggleBtn && pwInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function () {
+          var isHidden = pwInput.type === 'password';
+          pwInput.type = isHidden ? 'text' : 'password';
+          toggleIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+          toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+          toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+        });
+      }
+
+      if (form && statusEl) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          statusEl.textContent = 'Signing in with email & password...';
+          statusEl.classList.remove('hidden');
+        });
+      }
+
+      if (googleBtn && statusEl) {
+        googleBtn.addEventListener('click', function () {
+          statusEl.textContent = 'Connecting Google account...';
+          statusEl.classList.remove('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Create Account — Doom Clock -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Doom Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .halftone-bg {
+      background-image: radial-gradient(rgba(99, 220, 166, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col justify-center px-page-margin py-8 relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Doom Atmospheric Backdrop -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZIS-gmBuyHRmSZ7OlXV6XjDSlFYaMenabvc7ZZwpbWMKaIOF2qNp3ODKQR42gZYF7vjvTx0LAdy6KOkiQJhQmmJb9IscWMLOoltFvZhQEm_lt_EDvlhyhcIVj6z8oE9V6k6VL-3IPTU_2TrC7lPo2IB8u-5NNwANVlzZBW3tbdRfVIWZP56x3HMI3n8NGxhfnZMK-uP-Jay9RGQMg_Tlmy9MDiSjEB-xD_LQXPpKEel9V8b9-cwMBrA" alt="Latverian metallic armor backdrop" class="w-full h-full object-cover opacity-30">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface-dim/80 via-surface-dim/90 to-surface-dim halftone-bg"></div>
+    </div>
+
+    <main class="relative z-10 max-w-md w-full mx-auto flex flex-col gap-5">
+      <header class="flex flex-col items-center text-center gap-2">
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-primary-container text-on-primary-container border border-primary/50">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-primary">Doom&#39;s Protocol • 81 Titles</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile tracking-wider text-on-surface">
+          CREATE YOUR ACCOUNT
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+          Forge your Battle Plan, lock your Doomsday ticket countdown, and sync your streak across devices.
+        </p>
+      </header>
+
+      <section aria-label="Sign up options" class="rounded-lg bg-surface-container-low/95 border border-outline-variant p-5 flex flex-col gap-4">
+        <button id="google-signup-btn" type="button" class="w-full min-h-[44px] inline-flex items-center justify-center gap-3 px-4 py-3 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-bright">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.5 3.6-5.4 3.6-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.2 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Sign up with Google</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px bg-outline-variant"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-outline">Or with email</span>
+          <div class="flex-1 h-px bg-outline-variant"></div>
+        </div>
+
+        <form id="signup-form" class="flex flex-col gap-4" novalidate>
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Full Name</span>
+            <input id="name-input" type="text" autocomplete="name" required placeholder="Victor Von Doom" class="w-full min-h-[44px] px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body text-body-md focus:border-primary focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Email Address</span>
+            <input id="email-input" type="email" autocomplete="email" required placeholder="victor@latveria.io" class="w-full min-h-[44px] px-3.5 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body text-body-md focus:border-primary focus:ring-0">
+          </label>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="pw-input" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Password</label>
+            <div class="relative">
+              <input id="pw-input" type="password" autocomplete="new-password" required placeholder="Min. 8 characters" class="w-full min-h-[44px] pl-3.5 pr-12 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-body text-body-md focus:border-primary focus:ring-0">
+              <button id="pw-toggle" type="button" aria-label="Show password" class="absolute right-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 rounded text-on-surface-variant hover:text-on-surface">
+                <span id="pw-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <!-- Strength Meter -->
+            <div class="flex items-center gap-1.5 pt-1" aria-label="Password strength">
+              <span id="str-1" class="h-1.5 flex-1 rounded-full bg-surface-container-highest"></span>
+              <span id="str-2" class="h-1.5 flex-1 rounded-full bg-surface-container-highest"></span>
+              <span id="str-3" class="h-1.5 flex-1 rounded-full bg-surface-container-highest"></span>
+              <span id="str-4" class="h-1.5 flex-1 rounded-full bg-surface-container-highest"></span>
+              <span id="str-label" data-design-text-token="label-sm" class="font-label text-label-sm text-outline pl-1">Empty</span>
+            </div>
+          </div>
+
+          <!-- Terms & Privacy Consent -->
+          <label class="flex items-start gap-3 py-1 cursor-pointer">
+            <input id="terms-check" type="checkbox" required class="mt-0.5 w-5 h-5 rounded text-primary bg-surface-container-lowest border-outline-variant focus:ring-primary">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              I agree to the <a href="../legal-terms/Terms.html" class="text-primary underline">Terms &amp; Conditions</a> and <a href="../legal-privacy/Privacy.html" class="text-primary underline">Privacy Policy</a>.
+            </span>
+          </label>
+
+          <button type="submit" class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:brightness-110">
+            <span data-design-text-token="label-lg">Create Account &amp; Verify Email</span>
+          </button>
+        </form>
+        <p id="signup-status" role="status" class="hidden text-center font-body text-body-sm text-primary"></p>
+      </section>
+
+      <footer class="text-center flex flex-col gap-2">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Already enlisted?
+          <a href="../auth-signin/SignIn.html" class="font-semibold text-primary hover:underline">Sign in</a>
+        </p>
+        <a href="../home-doom/HomeDoom.html" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-outline hover:text-on-surface min-h-[44px] inline-flex items-center justify-center">
+          Continue as guest →
+        </a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const pw = document.getElementById('pw-input');
+    const toggle = document.getElementById('pw-toggle');
+    const icon = document.getElementById('pw-icon');
+    const bars = [document.getElementById('str-1'), document.getElementById('str-2'), document.getElementById('str-3'), document.getElementById('str-4')];
+    const lbl = document.getElementById('str-label');
+
+    toggle.addEventListener('click', () => {
+      const hidden = pw.type === 'password';
+      pw.type = hidden ? 'text' : 'password';
+      icon.textContent = hidden ? 'visibility_off' : 'visibility';
+      toggle.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+    });
+
+    pw.addEventListener('input', () => {
+      const v = pw.value;
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (/[A-Z]/.test(v)) score++;
+      if (/[0-9]/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      const labels = ['Empty', 'Weak', 'Fair', 'Strong', 'Doom-Proof'];
+      const colors = ['bg-surface-container-highest', 'bg-error', 'bg-tertiary', 'bg-primary', 'bg-primary'];
+      bars.forEach((b, i) => {
+        b.className = 'h-1.5 flex-1 rounded-full ' + (i < score ? colors[score] : 'bg-surface-container-highest');
+      });
+      lbl.textContent = v.length ? labels[score] : 'Empty';
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const status = document.getElementById('signup-status');
+      status.classList.remove('hidden');
+      status.textContent = 'Account created. Sending 6-digit OTP to your email...';
+      setTimeout(() => { window.location.href = '../auth-verify/VerifyEmail.html'; }, 600);
+    });
+  </script>
+
+
+</body></html>
+
+<!-- Verify Email (OTP) -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Email — Doom Clock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col justify-center px-page-margin py-8 relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="fixed inset-0 z-0 pointer-events-none">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXZIS-gmBuyHRmSZ7OlXV6XjDSlFYaMenabvc7ZZwpbWMKaIOF2qNp3ODKQR42gZYF7vjvTx0LAdy6KOkiQJhQmmJb9IscWMLOoltFvZhQEm_lt_EDvlhyhcIVj6z8oE9V6k6VL-3IPTU_2TrC7lPo2IB8u-5NNwANVlzZBW3tbdRfVIWZP56x3HMI3n8NGxhfnZMK-uP-Jay9RGQMg_Tlmy9MDiSjEB-xD_LQXPpKEel9V8b9-cwMBrA" alt="Latverian armor backdrop" class="w-full h-full object-cover opacity-25">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface-dim/80 via-surface-dim/90 to-surface-dim"></div>
+    </div>
+
+    <main class="relative z-10 max-w-md w-full mx-auto flex flex-col gap-6">
+      <header class="flex flex-col items-center text-center gap-2">
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-primary-container text-on-primary-container border border-primary/50">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mark_email_read</span>
+        </span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile tracking-wider text-on-surface">
+          VERIFY YOUR EMAIL
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-prose">
+          Enter the 6-digit code sent to <strong class="text-on-surface">tony@starkindustries.com</strong>
+        </p>
+      </header>
+
+      <section aria-label="6-digit OTP verification" class="rounded-lg bg-surface-container-low/95 backdrop-blur-md border border-outline-variant p-5 flex flex-col gap-4">
+        <!-- Expiry & Attempts -->
+        <div class="flex items-center justify-between gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Expires in <span id="otp-timer">09:45</span></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">3 attempts left</span>
+        </div>
+
+        <!-- 6-Digit OTP Inputs -->
+        <div class="grid grid-cols-6 gap-2" role="group" aria-label="6-digit verification code">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" class="otp-input w-full min-h-[48px] text-center rounded bg-surface-container-lowest border border-outline-variant font-mono text-headline-md text-on-surface focus:border-primary focus:ring-0" value="4">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" class="otp-input w-full min-h-[48px] text-center rounded bg-surface-container-lowest border border-outline-variant font-mono text-headline-md text-on-surface focus:border-primary focus:ring-0" value="8">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" class="otp-input w-full min-h-[48px] text-center rounded bg-surface-container-lowest border border-outline-variant font-mono text-headline-md text-on-surface focus:border-primary focus:ring-0" value="2">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" class="otp-input w-full min-h-[48px] text-center rounded bg-surface-container-lowest border border-primary font-mono text-headline-md text-on-surface focus:border-primary focus:ring-0">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" class="otp-input w-full min-h-[48px] text-center rounded bg-surface-container-lowest border border-outline-variant font-mono text-headline-md text-on-surface focus:border-primary focus:ring-0">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" class="otp-input w-full min-h-[48px] text-center rounded bg-surface-container-lowest border border-outline-variant font-mono text-headline-md text-on-surface focus:border-primary focus:ring-0">
+        </div>
+
+        <!-- Status Message -->
+        <p id="otp-status" role="status" class="hidden rounded bg-primary-container/25 border border-primary/40 px-3 py-2 text-center font-body text-body-sm text-primary"></p>
+
+        <!-- Verify CTA -->
+        <button id="verify-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-transform duration-state-change hover:brightness-110 active:scale-95">
+          <span data-design-text-token="label-lg">Verify &amp; Continue</span>
+        </button>
+
+        <!-- Resend & Change Email -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="resend-btn" type="button" disabled class="min-h-[44px] inline-flex items-center font-label text-label-sm text-outline cursor-not-allowed">
+            <span data-design-text-token="label-sm">Resend code (54s)</span>
+          </button>
+          <a href="../auth-signin/SignIn.html" class="min-h-[44px] inline-flex items-center font-label text-label-sm text-primary hover:underline">
+            <span data-design-text-token="label-sm">Change email</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var inputs = document.querySelectorAll('.otp-input');
+      var verifyBtn = document.getElementById('verify-btn');
+      var statusEl = document.getElementById('otp-status');
+      inputs.forEach(function (inp, idx) {
+        inp.addEventListener('input', function () {
+          if (inp.value.length === 1 && idx < inputs.length - 1) {
+            inputs[idx + 1].focus();
+          }
+        });
+        inp.addEventListener('paste', function (e) {
+          var text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+          if (text.length) {
+            e.preventDefault();
+            text.split('').forEach(function (ch, i) { if (inputs[i]) inputs[i].value = ch; });
+          }
+        });
+      });
+      if (verifyBtn && statusEl) {
+        verifyBtn.addEventListener('click', function () {
+          statusEl.textContent = 'Email verified! Launching Onboarding Wizard...';
+          statusEl.classList.remove('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

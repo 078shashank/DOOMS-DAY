@@ -1,0 +1,508 @@
+{
+  "entities": {
+    "Title": {
+      "title": "Title",
+      "description": "Single source of truth for a chronological catalog entry (movie, TV season, one-shot, or special).",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Unique URL-safe slug and Firestore document ID."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Gapless chronological sequence number starting at 1."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "originalTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "releaseYear": {
+          "type": "integer"
+        },
+        "releaseDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "saga": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["movie", "series", "one-shot", "special"]
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["movie", "tv"]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "draft"]
+        },
+        "runtimeMinutes": {
+          "type": "integer"
+        },
+        "overview": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "genres": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ageRating": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "studio": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ottUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "trailerKey": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "postCreditNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "manualAnalysis": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "images": {
+          "type": "object",
+          "description": "Chosen TMDB paths or validated upload URLs for poster, backdrop, logo, and streak rotation."
+        },
+        "theme": {
+          "type": "object",
+          "description": "Accent colors, particle style, and emblem used by Streak and fallback artwork."
+        },
+        "detailsSnapshot": {
+          "type": "object",
+          "description": "Structured cast, directors/creators, and curated gallery snapshot."
+        },
+        "tmdbId": {
+          "type": "integer"
+        },
+        "seasonNumber": {
+          "type": "integer"
+        },
+        "episodeCount": {
+          "type": "integer"
+        },
+        "episodeRuntimes": {
+          "type": "array"
+        },
+        "dataSource": {
+          "type": "string",
+          "enum": ["tmdb", "manual", "mixed"]
+        },
+        "syncedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "manualOverrides": {
+          "type": "array"
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified", "needs_review", "unmatched"]
+        },
+        "matchConfidence": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "order",
+        "title",
+        "originalTitle",
+        "releaseYear",
+        "releaseDate",
+        "saga",
+        "type",
+        "mediaType",
+        "visibility",
+        "runtimeMinutes",
+        "overview",
+        "tagline",
+        "genres",
+        "status",
+        "ageRating",
+        "studio",
+        "ottUrl",
+        "trailerKey",
+        "postCreditNotes",
+        "manualAnalysis",
+        "images",
+        "theme",
+        "detailsSnapshot",
+        "dataSource",
+        "locked",
+        "manualOverrides",
+        "verificationStatus",
+        "matchConfidence",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Explicitly authorized admin user record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account root document anchoring progress and battle plans.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lastReplannedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "lastReplannedAt", "createdAt", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Per-user watch progress for a specific catalog title.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titleId": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unwatched", "watching", "watched"]
+        },
+        "watchedMinutes": {
+          "type": "integer"
+        },
+        "completedEpisodes": {
+          "type": "integer"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "titleId",
+        "status",
+        "watchedMinutes",
+        "completedEpisodes",
+        "rating",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BattlePlan": {
+      "title": "BattlePlan",
+      "description": "User marathon schedule derived from the ordered catalog.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dailyMinutesBudget": {
+          "type": "integer"
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "preferredDays": {
+          "type": "array"
+        },
+        "scheduleItems": {
+          "type": "array"
+        },
+        "totalRemainingMinutes": {
+          "type": "integer"
+        },
+        "estimatedFinishDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "catalogVersion": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastReplannedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "dailyMinutesBudget",
+        "startDate",
+        "preferredDays",
+        "scheduleItems",
+        "totalRemainingMinutes",
+        "estimatedFinishDate",
+        "catalogVersion",
+        "lastReplannedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create_title",
+            "update_title",
+            "delete_title",
+            "reorder_titles",
+            "resync_title",
+            "seed_catalog",
+            "bulk_sync",
+            "resolve_verification",
+            "replan_all",
+            "upload_image"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "diffSummary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetId", "summary", "diffSummary", "createdAt"]
+    },
+    "TmdbCacheEntry": {
+      "title": "TmdbCacheEntry",
+      "description": "Server-side cached TMDB API response with expiration timestamp.",
+      "type": "object",
+      "properties": {
+        "cacheKey": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["search", "movie", "tv", "season"]
+        },
+        "payload": {
+          "type": "object"
+        },
+        "expiresAtMs": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["cacheKey", "kind", "payload", "expiresAtMs", "createdAt", "updatedAt"]
+    },
+    "ReplanJob": {
+      "title": "ReplanJob",
+      "description": "Tracks nightly and manual Battle Plan recalculation runs.",
+      "type": "object",
+      "properties": {
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": ["manual", "nightly", "catalog_change"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["running", "completed", "failed"]
+        },
+        "usersUpdated": {
+          "type": "integer"
+        },
+        "titlesCount": {
+          "type": "integer"
+        },
+        "errorMessage": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "actorUid",
+        "trigger",
+        "status",
+        "usersUpdated",
+        "titlesCount",
+        "errorMessage",
+        "createdAt",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/titles/{titleId}": {
+      "schema": { "$ref": "#/entities/Title" },
+      "description": "Publicly readable catalog titles (visibility == public) managed strictly by admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Read-only admin allowlist managed exclusively via direct production database access (role == 'admin')."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user root profile anchoring progress and battle plans."
+    },
+    "/users/{userId}/progress/{titleId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Per-user watch progress records linked to existing catalog titles."
+    },
+    "/users/{userId}/battle_plans/{planId}": {
+      "schema": { "$ref": "#/entities/BattlePlan" },
+      "description": "Per-user Battle Plan schedule recalculated whenever catalog order changes."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only audit log of admin mutations."
+    },
+    "/tmdb_cache/{cacheKey}": {
+      "schema": { "$ref": "#/entities/TmdbCacheEntry" },
+      "description": "Admin-scoped TMDB response cache with TTL."
+    },
+    "/replan_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/ReplanJob" },
+      "description": "Nightly and on-demand Battle Plan re-plan execution records."
+    }
+  }
+}

@@ -1,0 +1,886 @@
+<!-- Admin Panel — Jobs & Monitoring -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Jobs &amp; Monitoring</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] bg-surface text-on-surface flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Admin Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant p-4 flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-2.5 px-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary-container text-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wider text-on-surface leading-none">DOOM CLOCK ADMIN</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">2FA Verified</span>
+          </div>
+        </div>
+
+        <button type="button" data-cmdk-open class="min-h-[44px] w-full px-3 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:border-primary/60 hover:text-on-surface flex items-center justify-between gap-2 font-body text-body-md">
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span><span>Quick Jump</span></span>
+          <kbd class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface">⌘K</kbd>
+        </button>
+
+        <nav aria-label="Admin Navigation" class="flex flex-col gap-1">
+          <a href="../admin-dashboard/AdminDashboard.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="../admin-users/AdminUsers.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span>Users</span>
+          </a>
+          <a href="../admin-titles/AdminTitles.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+            <span>Titles &amp; Timeline</span>
+          </a>
+          <a href="../admin-images/AdminImages.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">image_search</span>
+            <span>Image Verification</span>
+          </a>
+          <a href="../admin-analysis/AdminAnalysis.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">article</span>
+            <span>Analysis Content</span>
+          </a>
+          <a href="../admin-jobs/AdminJobs.html" aria-current="page" class="min-h-[44px] px-3 rounded-md bg-primary-container/25 border border-primary/40 text-primary flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <span>Jobs &amp; Monitoring</span>
+          </a>
+          <a href="../admin-audit/AdminAudit.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span>Audit Log</span>
+          </a>
+          <a href="../admin-flags/AdminFlags.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span>System &amp; Flags</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-surface-container-low border border-outline-variant p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Victor V.</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Super Admin</p>
+        </div>
+        <a href="../home-doom/HomeDoom.html" aria-label="Exit Admin" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Jobs & Monitoring Workspace -->
+    <main class="flex-1 p-8 flex flex-col gap-6 max-w-6xl">
+      <header class="flex items-center justify-between gap-4">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-primary">Background Workers &amp; Queues</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">JOBS &amp; MONITORING</h1>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">4 / 4 Workers Online</span>
+      </header>
+
+      <!-- Scheduled Jobs Table -->
+      <section aria-label="Scheduled Cron Jobs" class="rounded-md bg-surface-container-low border border-outline-variant overflow-x-clip">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 z-10 bg-surface-container-high border-b border-outline-variant">
+            <tr>
+              <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Job Name</th>
+              <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Schedule</th>
+              <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Last Run</th>
+              <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Duration</th>
+              <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Status</th>
+              <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant text-right">Trigger</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant">
+            <tr class="hover:bg-surface-container/60">
+              <td class="py-4 px-5 font-title text-title-md text-on-surface">streak-risk-notifier</td>
+              <td class="py-4 px-5 font-mono text-body-md text-on-surface-variant">*/15 * * * *</td>
+              <td class="py-4 px-5 font-body text-body-md text-on-surface-variant">4m ago</td>
+              <td class="py-4 px-5 font-mono text-body-md tabular-nums text-on-surface">1.8s</td>
+              <td class="py-4 px-5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">OK</span></td>
+              <td class="py-4 px-5 text-right"><button type="button" class="min-h-[44px] px-3 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm text-primary">Run Now</button></td>
+            </tr>
+            <tr class="hover:bg-surface-container/60">
+              <td class="py-4 px-5 font-title text-title-md text-on-surface">tmdb-image-sync</td>
+              <td class="py-4 px-5 font-mono text-body-md text-on-surface-variant">0 */6 * * *</td>
+              <td class="py-4 px-5 font-body text-body-md text-on-surface-variant">2h ago</td>
+              <td class="py-4 px-5 font-mono text-body-md tabular-nums text-on-surface">14.2s</td>
+              <td class="py-4 px-5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">OK</span></td>
+              <td class="py-4 px-5 text-right"><button type="button" class="min-h-[44px] px-3 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm text-primary">Run Now</button></td>
+            </tr>
+            <tr class="hover:bg-surface-container/60">
+              <td class="py-4 px-5 font-title text-title-md text-on-surface">daily-mission-digest</td>
+              <td class="py-4 px-5 font-mono text-body-md text-on-surface-variant">0 8 * * *</td>
+              <td class="py-4 px-5 font-body text-body-md text-on-surface-variant">6h ago</td>
+              <td class="py-4 px-5 font-mono text-body-md tabular-nums text-on-surface">28.4s</td>
+              <td class="py-4 px-5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">OK</span></td>
+              <td class="py-4 px-5 text-right"><button type="button" class="min-h-[44px] px-3 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm text-primary">Run Now</button></td>
+            </tr>
+            <tr class="hover:bg-surface-container/60">
+              <td class="py-4 px-5 font-title text-title-md text-on-surface">otp-token-purge</td>
+              <td class="py-4 px-5 font-mono text-body-md text-on-surface-variant">0 * * * *</td>
+              <td class="py-4 px-5 font-body text-body-md text-on-surface-variant">22m ago</td>
+              <td class="py-4 px-5 font-mono text-body-md tabular-nums text-on-surface">0.4s</td>
+              <td class="py-4 px-5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">OK</span></td>
+              <td class="py-4 px-5 text-right"><button type="button" class="min-h-[44px] px-3 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm text-primary">Run Now</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Delivery Metrics -->
+      <section aria-label="Email Queue Telemetry" class="grid grid-cols-3 gap-5">
+        <article class="rounded-md bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Email Delivery (24h)</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums text-primary">99.8%</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">6,828 delivered • 14 bounced</span>
+        </article>
+        <article class="rounded-md bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Push Notifications</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums text-on-surface">12,410</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Median latency 180ms</span>
+        </article>
+        <article class="rounded-md bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Dead Letter Queue</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums text-tertiary">14</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Auto-retry scheduled in 12m</span>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
+
+<!-- Admin Panel — Audit Log -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Audit Log</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] bg-surface text-on-surface flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Admin Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant p-4 flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-2.5 px-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary-container text-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wider text-on-surface leading-none">DOOM CLOCK ADMIN</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">2FA Verified</span>
+          </div>
+        </div>
+
+        <button type="button" data-cmdk-open class="min-h-[44px] w-full px-3 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:border-primary/60 hover:text-on-surface flex items-center justify-between gap-2 font-body text-body-md">
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span><span>Quick Jump</span></span>
+          <kbd class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface">⌘K</kbd>
+        </button>
+
+        <nav aria-label="Admin Navigation" class="flex flex-col gap-1">
+          <a href="../admin-dashboard/AdminDashboard.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="../admin-users/AdminUsers.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span>Users</span>
+          </a>
+          <a href="../admin-titles/AdminTitles.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+            <span>Titles &amp; Timeline</span>
+          </a>
+          <a href="../admin-images/AdminImages.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">image_search</span>
+            <span>Image Verification</span>
+          </a>
+          <a href="../admin-analysis/AdminAnalysis.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">article</span>
+            <span>Analysis Content</span>
+          </a>
+          <a href="../admin-jobs/AdminJobs.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <span>Jobs &amp; Monitoring</span>
+          </a>
+          <a href="../admin-audit/AdminAudit.html" aria-current="page" class="min-h-[44px] px-3 rounded-md bg-primary-container/25 border border-primary/40 text-primary flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span>Audit Log</span>
+          </a>
+          <a href="../admin-flags/AdminFlags.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span>System &amp; Flags</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-surface-container-low border border-outline-variant p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Victor V.</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Super Admin</p>
+        </div>
+        <a href="../home-doom/HomeDoom.html" aria-label="Exit Admin" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Audit Log Workspace -->
+    <main class="flex-1 min-w-0 p-8 flex flex-col gap-6 max-w-6xl">
+      <header class="flex items-center justify-between gap-4">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-primary">Immutable Security Trail</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">AUDIT LOG</h1>
+        </div>
+        <button type="button" class="min-h-[44px] px-4 rounded bg-surface-container-high border border-outline-variant font-label text-label-lg text-on-surface">Export Audit JSON</button>
+      </header>
+
+      <!-- Filters -->
+      <section aria-label="Filter Audit Events" class="rounded-md bg-surface-container-low border border-outline-variant p-5 flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex-1 min-w-[240px] relative">
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input id="audit-search" type="search" placeholder="Filter by actor, action, or target ID..." class="w-full min-h-[44px] pl-10 pr-4 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-primary">
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-audit-filter="all" class="audit-filter min-h-[44px] px-3.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">All Events</button>
+          <button type="button" data-audit-filter="content" class="audit-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm uppercase">Content</button>
+          <button type="button" data-audit-filter="security" class="audit-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm uppercase">Security</button>
+          <button type="button" data-audit-filter="none" class="audit-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Archived</button>
+        </div>
+      </section>
+
+      <section aria-label="Audit Events and Diff" class="grid grid-cols-12 gap-5 items-start">
+        <div class="col-span-7 rounded-md bg-surface-container-low border border-outline-variant overflow-x-clip">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-10 bg-surface-container-high border-b border-outline-variant">
+              <tr>
+                <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Actor &amp; Time</th>
+                <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Action &amp; Target</th>
+                <th class="py-3.5 px-5 font-label text-label-lg uppercase text-on-surface-variant">Auth</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-outline-variant">
+              <tr data-cat="content" class="bg-surface-container/40 hover:bg-surface-container/60">
+                <td class="py-4 px-5">
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Victor V.</p>
+                  <p data-design-text-token="body-md" class="font-mono text-body-md tabular-nums text-on-surface-variant">12:08:14 UTC</p>
+                </td>
+                <td class="py-4 px-5">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Updated spoiler breakdown</p>
+                  <p data-design-text-token="body-md" class="font-mono text-body-md text-primary">title:#62-loki-s2</p>
+                </td>
+                <td class="py-4 px-5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">2FA</span></td>
+              </tr>
+              <tr data-cat="security" class="hover:bg-surface-container/60">
+                <td class="py-4 px-5">
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Victor V.</p>
+                  <p data-design-text-token="body-md" class="font-mono text-body-md tabular-nums text-on-surface-variant">11:42:09 UTC</p>
+                </td>
+                <td class="py-4 px-5">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Suspended spam account</p>
+                  <p data-design-text-token="body-md" class="font-mono text-body-md text-error">usr_88419_quentin</p>
+                </td>
+                <td class="py-4 px-5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">2FA</span></td>
+              </tr>
+              <tr data-cat="content" class="hover:bg-surface-container/60">
+                <td class="py-4 px-5">
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Reed R.</p>
+                  <p data-design-text-token="body-md" class="font-mono text-body-md tabular-nums text-on-surface-variant">09:02:51 UTC</p>
+                </td>
+                <td class="py-4 px-5">
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Verified timeline sequence</p>
+                  <p data-design-text-token="body-md" class="font-mono text-body-md text-primary">order:1..81</p>
+                </td>
+                <td class="py-4 px-5"><span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">2FA</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Empty State (Shown when filter matches 0 events) -->
+          <div id="audit-empty" class="hidden p-8 flex-col items-center text-center gap-3">
+            <span class="material-symbols-outlined text-headline-lg text-outline" aria-hidden="true">manage_search</span>
+            <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">No matching audit events</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Archived logs older than 90 days are stored in cold S3 vaults.</p>
+            <button type="button" id="audit-reset" class="min-h-[44px] px-4 rounded bg-surface-container-high border border-outline-variant font-label text-label-lg text-primary">Reset Filters</button>
+          </div>
+        </div>
+
+        <!-- Diff Viewer -->
+        <aside aria-label="Change Diff Viewer" class="col-span-5 rounded-md bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Payload Diff</h2>
+            <span data-design-text-token="body-md" class="font-mono text-body-md text-primary">title:#62-loki-s2</span>
+          </div>
+          <div class="rounded bg-surface-container-lowest border border-outline-variant p-4 font-mono text-body-md flex flex-col gap-1.5">
+            <p class="text-on-surface-variant">{</p>
+            <p class="text-error">- &#34;spoiler_gated&#34;: false,</p>
+            <p class="text-primary">+ &#34;spoiler_gated&#34;: true,</p>
+            <p class="text-error">- &#34;doomsday_tie_in&#34;: &#34;TVA throne&#34;,</p>
+            <p class="text-primary">+ &#34;doomsday_tie_in&#34;: &#34;God of Stories Yggdrasil&#34;,</p>
+            <p class="text-on-surface-variant">}</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script>
+    const aBtns = document.querySelectorAll('.audit-filter');
+    const aRows = document.querySelectorAll('#audit-tbody tr');
+    const aEmpty = document.getElementById('audit-empty');
+    const applyAuditFilter = (cat) => {
+      let visible = 0;
+      aRows.forEach(r => {
+        const show = cat === 'all' || r.dataset.cat === cat;
+        r.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+      aEmpty.classList.toggle('hidden', visible > 0);
+      aEmpty.classList.toggle('flex', visible === 0);
+    };
+    aBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        aBtns.forEach(b => {
+          b.className = b === btn
+            ? 'audit-filter min-h-[44px] px-3.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase'
+            : 'audit-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm uppercase';
+        });
+        applyAuditFilter(btn.dataset.auditFilter);
+      });
+    });
+    document.getElementById('audit-reset').addEventListener('click', () => aBtns[0].click());
+  </script>
+
+
+</body></html>
+
+<!-- Admin Panel — System & Flags -->
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — System &amp; Flags</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#63DCA6',
+        'on-primary': '#003824',
+        'primary-container': '#1BA473',
+        'on-primary-container': '#002B1B',
+        'secondary': '#FFB3B6',
+        'on-secondary': '#68001A',
+        'secondary-container': '#CC003C',
+        'on-secondary-container': '#FFDCDC',
+        'tertiary': '#FFB95F',
+        'on-tertiary': '#472A00',
+        'tertiary-container': '#CA8100',
+        'on-tertiary-container': '#372000',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#111417',
+        'on-background': '#E1E2E7',
+        'surface': '#111417',
+        'surface-dim': '#0B0E11',
+        'surface-bright': '#37393D',
+        'surface-container-lowest': '#0B0E11',
+        'surface-container-low': '#191C1F',
+        'surface-container': '#1D2023',
+        'surface-container-high': '#272A2E',
+        'surface-container-highest': '#323538',
+        'on-surface': '#E1E2E7',
+        'surface-variant': '#3D4A42',
+        'on-surface-variant': '#BCCAC0',
+        'outline': '#87948B',
+        'outline-variant': '#3D4A42',
+        'inverse-surface': '#E1E2E7',
+        'inverse-on-surface': '#2E3134',
+        'inverse-primary': '#006C49',
+        'iron-red': '#E11D48',
+        'iron-gold': '#F59E0B',
+        'doom-emerald': '#10B981',
+        'cap-navy': '#1E3A8A',
+        'thor-electric': '#38BDF8',
+        'panther-vibranium': '#A855F7',
+        'strange-mystic': '#F97316',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Bebas Neue"', 'sans-serif'],
+        'headline': ['"Bebas Neue"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '1.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'theme-crossfade': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'theme-crossfade': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'theme-crossfade': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[1024px] bg-surface text-on-surface flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Admin Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant p-4 flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-2.5 px-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-primary-container text-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-wider text-on-surface leading-none">DOOM CLOCK ADMIN</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">2FA Verified</span>
+          </div>
+        </div>
+
+        <button type="button" data-cmdk-open class="min-h-[44px] w-full px-3 rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant hover:border-primary/60 hover:text-on-surface flex items-center justify-between gap-2 font-body text-body-md">
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span><span>Quick Jump</span></span>
+          <kbd class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface">⌘K</kbd>
+        </button>
+
+        <nav aria-label="Admin Navigation" class="flex flex-col gap-1">
+          <a href="../admin-dashboard/AdminDashboard.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="../admin-users/AdminUsers.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span>Users</span>
+          </a>
+          <a href="../admin-titles/AdminTitles.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+            <span>Titles &amp; Timeline</span>
+          </a>
+          <a href="../admin-images/AdminImages.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">image_search</span>
+            <span>Image Verification</span>
+          </a>
+          <a href="../admin-analysis/AdminAnalysis.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">article</span>
+            <span>Analysis Content</span>
+          </a>
+          <a href="../admin-jobs/AdminJobs.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <span>Jobs &amp; Monitoring</span>
+          </a>
+          <a href="../admin-audit/AdminAudit.html" class="min-h-[44px] px-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span>Audit Log</span>
+          </a>
+          <a href="../admin-flags/AdminFlags.html" aria-current="page" class="min-h-[44px] px-3 rounded-md bg-primary-container/25 border border-primary/40 text-primary flex items-center gap-3 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span>System &amp; Flags</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-surface-container-low border border-outline-variant p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Victor V.</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Super Admin</p>
+        </div>
+        <a href="../home-doom/HomeDoom.html" aria-label="Exit Admin" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main System & Flags Workspace -->
+    <main class="flex-1 min-w-0 p-8 flex flex-col gap-6 max-w-6xl">
+      <header class="flex items-center justify-between gap-4">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-primary">Runtime Configuration &amp; 2FA</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">SYSTEM &amp; FLAGS</h1>
+        </div>
+        <button type="button" class="min-h-[44px] px-4 rounded bg-primary text-on-primary font-label text-label-lg uppercase">Save Configuration</button>
+      </header>
+
+      <!-- Flag Filters -->
+      <section aria-label="Filter Flags" class="rounded-md bg-surface-container-low border border-outline-variant p-5 flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button type="button" data-flag-filter="all" class="flag-filter min-h-[44px] px-3.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase">All Flags (4)</button>
+          <button type="button" data-flag-filter="rollout" class="flag-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm uppercase">Rollout</button>
+          <button type="button" data-flag-filter="security" class="flag-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm uppercase">Security</button>
+          <button type="button" data-flag-filter="deprecated" class="flag-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm uppercase">Deprecated</button>
+        </div>
+        <span data-design-text-token="body-md" class="font-mono text-body-md text-on-surface-variant">Env: Production</span>
+      </section>
+
+      <section aria-label="Feature Flags and Diff" class="grid grid-cols-12 gap-5 items-start">
+        <!-- Feature Flags -->
+        <article class="col-span-7 rounded-md bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-4">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Feature Flags</h2>
+          <div id="flags-list" class="flex flex-col divide-y divide-outline-variant">
+            <label data-flag-cat="rollout" class="flex items-center justify-between gap-4 py-4">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Guest Local Mode</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Allow marathon tracking in localStorage before sign-up • 100% rollout</p>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded text-primary bg-surface-container-lowest border-outline-variant focus:ring-primary">
+            </label>
+            <label data-flag-cat="rollout" class="flex items-center justify-between gap-4 py-4">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Per-Title Dynamic Theme</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Crossfade accent palette to active &#34;Watching&#34; title • 100% rollout</p>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded text-primary bg-surface-container-lowest border-outline-variant focus:ring-primary">
+            </label>
+            <label data-flag-cat="security" class="flex items-center justify-between gap-4 py-4">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Default Spoiler Masking</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Hide Doomsday lore breakdowns behind tap-to-reveal</p>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded text-primary bg-surface-container-lowest border-outline-variant focus:ring-primary">
+            </label>
+            <label data-flag-cat="security" class="flex items-center justify-between gap-4 py-4">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-error">Read-Only Maintenance Mode</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Freeze mutations during database migrations</p>
+              </div>
+              <input type="checkbox" class="w-5 h-5 rounded text-error bg-surface-container-lowest border-outline-variant focus:ring-error">
+            </label>
+          </div>
+          <div id="flags-empty" class="hidden py-8 flex-col items-center text-center gap-3">
+            <span class="material-symbols-outlined text-headline-lg text-outline" aria-hidden="true">toggle_off</span>
+            <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">No flags in this category</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">All deprecated flags have been pruned from production.</p>
+            <button type="button" id="flags-reset" class="min-h-[44px] px-4 rounded bg-surface-container-high border border-outline-variant font-label text-label-lg text-primary">Show All Flags</button>
+          </div>
+        </article>
+
+        <!-- Config Diff Viewer & Admin 2FA -->
+        <article class="col-span-5 rounded-md bg-surface-container-low border border-outline-variant p-5 flex flex-col gap-4">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Staged Config Diff</h2>
+          <div class="rounded bg-surface-container-lowest border border-outline-variant p-4 font-mono text-body-md flex flex-col gap-1.5">
+            <p class="text-error">- &#34;spoiler_mask_default&#34;: false,</p>
+            <p class="text-primary">+ &#34;spoiler_mask_default&#34;: true,</p>
+            <p class="text-primary">+ &#34;premiere_utc&#34;: &#34;2026-12-18T19:00:00Z&#34;</p>
+          </div>
+          <div class="rounded bg-surface-container-high border border-primary/40 p-4 flex items-center justify-between">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-primary">Hardware TOTP Enforced</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">All 3 admin operators verified</p>
+            </div>
+            <span class="material-symbols-outlined text-title-lg text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+          </div>
+          <button type="button" class="mt-auto min-h-[44px] px-4 rounded bg-surface-container-high border border-outline-variant font-label text-label-lg text-on-surface">Rotate Session Signing Key</button>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script>
+    const fBtns = document.querySelectorAll('.flag-filter');
+    const fItems = document.querySelectorAll('#flags-list label');
+    const fEmpty = document.getElementById('flags-empty');
+    fBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.flagFilter;
+        fBtns.forEach(b => {
+          b.className = b === btn
+            ? 'flag-filter min-h-[44px] px-3.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm uppercase'
+            : 'flag-filter min-h-[44px] px-3.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm uppercase';
+        });
+        let visible = 0;
+        fItems.forEach(el => {
+          const show = cat === 'all' || el.dataset.flagCat === cat;
+          el.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+        fEmpty.classList.toggle('hidden', visible > 0);
+        fEmpty.classList.toggle('flex', visible === 0);
+      });
+    });
+    document.getElementById('flags-reset').addEventListener('click', () => fBtns[0].click());
+  </script>
+
+
+</body></html>

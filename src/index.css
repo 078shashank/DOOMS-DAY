@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+@theme {
+  /* Doom Clock Dark-First Color System (Exact Figma Tokens) */
+  --color-primary: #63DCA6;
+  --color-on-primary: #003824;
+  --color-primary-container: #1BA473;
+  --color-on-primary-container: #002B1B;
+
+  --color-secondary: #FFB3B6;
+  --color-on-secondary: #68001A;
+  --color-secondary-container: #CC003C;
+  --color-on-secondary-container: #FFDCDC;
+
+  --color-tertiary: #FFB95F;
+  --color-on-tertiary: #472A00;
+  --color-tertiary-container: #CA8100;
+  --color-on-tertiary-container: #372000;
+
+  --color-error: #FFB4AB;
+  --color-on-error: #690005;
+  --color-error-container: #93000A;
+  --color-on-error-container: #FFDAD6;
+
+  --color-background: #111417;
+  --color-on-background: #E1E2E7;
+  --color-surface: #111417;
+  --color-surface-dim: #0B0E11;
+  --color-surface-bright: #37393D;
+  --color-surface-container-lowest: #0B0E11;
+  --color-surface-container-low: #191C1F;
+  --color-surface-container: #1D2023;
+  --color-surface-container-high: #272A2E;
+  --color-surface-container-highest: #323538;
+
+  --color-on-surface: #E1E2E7;
+  --color-surface-variant: #3D4A42;
+  --color-on-surface-variant: #BCCAC0;
+  --color-outline: #87948B;
+  --color-outline-variant: #3D4A42;
+  --color-inverse-surface: #E1E2E7;
+  --color-inverse-on-surface: #2E3134;
+  --color-inverse-primary: #006C49;
+
+  /* Hero & Saga Accents */
+  --color-iron-red: #E11D48;
+  --color-iron-gold: #F59E0B;
+  --color-doom-emerald: #10B981;
+  --color-cap-navy: #1E3A8A;
+  --color-thor-electric: #38BDF8;
+  --color-panther-vibranium: #A855F7;
+  --color-strange-mystic: #F97316;
+
+  /* Radii (Exact Figma Tokens) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Spacing Tokens */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 20px;
+  --spacing-page-margin: 16px;
+
+  /* Typography Families */
+  --font-display: "Bebas Neue", sans-serif;
+  --font-headline: "Bebas Neue", sans-serif;
+  --font-title: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-label: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Typography Scale (Exact Figma Tokens) */
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 58px;
+  --text-display-lg--letter-spacing: 1.5px;
+  --text-display-lg--font-weight: 400;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: 1px;
+  --text-display-lg-mobile--font-weight: 400;
+
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--letter-spacing: 1px;
+  --text-headline-lg--font-weight: 400;
+
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: 0.75px;
+  --text-headline-lg-mobile--font-weight: 400;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: 0.5px;
+  --text-headline-md--font-weight: 400;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--letter-spacing: -0.2px;
+  --text-title-lg--font-weight: 700;
+
+  --text-title-md: 15px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--letter-spacing: 0.4px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.5px;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-lg: 28px;
+  --text-mono-lg--line-height: 32px;
+  --text-mono-lg--letter-spacing: -0.5px;
+  --text-mono-lg--font-weight: 700;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 600;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: #111417;
+    color: #E1E2E7;
+  }
+
+  body {
+    background-color: #111417;
+    color: #E1E2E7;
+    font-family: "Inter", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.halftone-bg {
+  background-image: radial-gradient(rgba(99, 220, 166, 0.08) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Latverian metallic atmospheric surface when no DB backdrop image is present */
+.doom-armor-bg {
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(16, 185, 129, 0.32) 0%, transparent 55%),
+    radial-gradient(ellipse at 22% 80%, rgba(99, 220, 166, 0.16) 0%, transparent 50%),
+    linear-gradient(135deg, #0b1412 0%, #111417 48%, #0a1914 100%);
+}
+
+@keyframes kenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.08) translate3d(-1%, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes emberRise {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translate3d(12px, -160px, 0) scale(0.35); opacity: 0; }
+}
+
+@keyframes doomLightningFlash {
+  0%, 86%, 100% { opacity: 0; }
+  88% { opacity: 0.42; }
+  90% { opacity: 0.08; }
+  92% { opacity: 0.55; }
+  95% { opacity: 0; }
+}
+
+@keyframes doomSigilSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes doomSigilSpinReverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes doomEnergySweep {
+  0% { transform: translateX(-100%); opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.9; }
+  100% { transform: translateX(220%); opacity: 0; }
+}
+
+@keyframes doomShockwave {
+  0% { transform: scale(0.35); opacity: 0.75; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes doomAuraBreathe {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(1.06); }
+}
+
+@keyframes rebalanceFlash {
+  0% { opacity: 0.4; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.ken-burns {
+  animation: kenBurns 24s ease-in-out infinite;
+}
+
+.ember {
+  animation: emberRise 4s ease-out infinite;
+}
+
+.doom-lightning {
+  animation: doomLightningFlash 7.5s ease-in-out infinite;
+}
+
+.doom-sigil-spin {
+  animation: doomSigilSpin 48s linear infinite;
+}
+
+.doom-sigil-spin-reverse {
+  animation: doomSigilSpinReverse 34s linear infinite;
+}
+
+.doom-energy-sweep {
+  animation: doomEnergySweep 5.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.doom-shockwave {
+  animation: doomShockwave 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.doom-aura-breathe {
+  animation: doomAuraBreathe 6s ease-in-out infinite;
+}
+
+.doom-hero-glow {
+  box-shadow:
+    0 0 0 1px rgba(99, 220, 166, 0.35),
+    0 16px 48px -12px rgba(16, 185, 129, 0.25);
+}
+
+.doom-digit-glow {
+  text-shadow: 0 0 18px rgba(99, 220, 166, 0.45);
+}
+
+.doom-digit-gold-glow {
+  text-shadow: 0 0 16px rgba(255, 185, 95, 0.45);
+}
+
+.rebalance-anim {
+  animation: rebalanceFlash 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.poster-tilt {
+  transition: transform 220ms ease-out;
+  transform-style: preserve-3d;
+}
+
+.poster-tilt:hover {
+  transform: perspective(800px) rotateY(-5deg) rotateX(3deg) scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns,
+  .ember,
+  .doom-lightning,
+  .doom-sigil-spin,
+  .doom-sigil-spin-reverse,
+  .doom-energy-sweep,
+  .doom-shockwave,
+  .doom-aura-breathe,
+  .rebalance-anim {
+    animation: none;
+  }
+  .poster-tilt:hover {
+    transform: none;
+  }
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0E11;
+}
+::-webkit-scrollbar-thumb {
+  background: #323538;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3D4A42;
+}

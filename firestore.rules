@@ -1,0 +1,390 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net — default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 1 && slug.size() <= 120 && slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isStringBounded(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 120));
+    }
+
+    function isBoundedIntList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is int);
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+
+    function isValidImagesMap(img) {
+      return img is map
+        && img.keys().hasAll(['posterPath', 'backdropPath', 'logoPath', 'streakBackdrops', 'posterSource', 'backdropSource', 'logoSource'])
+        && img.keys().hasOnly(['posterPath', 'backdropPath', 'logoPath', 'streakBackdrops', 'posterSource', 'backdropSource', 'logoSource'])
+        && isStringBounded(img.posterPath, 500)
+        && isStringBounded(img.backdropPath, 500)
+        && isStringBounded(img.logoPath, 500)
+        && img.streakBackdrops is list && img.streakBackdrops.size() <= 12
+        && (img.streakBackdrops.size() == 0 || (img.streakBackdrops[0] is string && img.streakBackdrops[0].size() <= 500))
+        && img.posterSource in ['tmdb', 'upload', 'none']
+        && img.backdropSource in ['tmdb', 'upload', 'none']
+        && img.logoSource in ['tmdb', 'upload', 'none'];
+    }
+
+    function isValidThemeMap(theme) {
+      return theme is map
+        && theme.keys().hasAll(['primaryAccent', 'secondaryAccent', 'particleStyle', 'emblem'])
+        && theme.keys().hasOnly(['primaryAccent', 'secondaryAccent', 'particleStyle', 'emblem'])
+        && isStringBounded(theme.primaryAccent, 32)
+        && isStringBounded(theme.secondaryAccent, 32)
+        && isStringBounded(theme.particleStyle, 64)
+        && isStringBounded(theme.emblem, 64);
+    }
+
+    function isValidTitle(data) {
+      return data.keys().hasAll([
+        'slug', 'order', 'title', 'originalTitle', 'releaseYear', 'releaseDate',
+        'saga', 'type', 'mediaType', 'visibility', 'runtimeMinutes', 'overview',
+        'tagline', 'genres', 'status', 'ageRating', 'studio', 'ottUrl',
+        'trailerKey', 'postCreditNotes', 'manualAnalysis', 'images', 'theme',
+        'detailsSnapshot', 'dataSource', 'locked', 'manualOverrides',
+        'verificationStatus', 'matchConfidence', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'slug', 'order', 'title', 'originalTitle', 'releaseYear', 'releaseDate',
+        'saga', 'type', 'mediaType', 'visibility', 'runtimeMinutes', 'overview',
+        'tagline', 'genres', 'status', 'ageRating', 'studio', 'ottUrl',
+        'trailerKey', 'postCreditNotes', 'manualAnalysis', 'images', 'theme',
+        'detailsSnapshot', 'tmdbId', 'seasonNumber', 'episodeCount', 'episodeRuntimes',
+        'dataSource', 'syncedAt', 'locked', 'manualOverrides',
+        'verificationStatus', 'matchConfidence', 'createdAt', 'updatedAt'
+      ])
+      && isValidSlug(data.slug)
+      && data.order is int && data.order >= 1 && data.order <= 10000
+      && isStringBounded(data.title, 200) && data.title.size() >= 1
+      && isStringBounded(data.originalTitle, 200)
+      && data.releaseYear is int && data.releaseYear >= 1900 && data.releaseYear <= 2100
+      && isStringBounded(data.releaseDate, 32)
+      && isStringBounded(data.saga, 100)
+      && data.type in ['movie', 'series', 'one-shot', 'special']
+      && data.mediaType in ['movie', 'tv']
+      && data.visibility in ['public', 'draft']
+      && data.runtimeMinutes is int && data.runtimeMinutes >= 0 && data.runtimeMinutes <= 100000
+      && isStringBounded(data.overview, 4000)
+      && isStringBounded(data.tagline, 400)
+      && isBoundedStringList(data.genres, 12)
+      && isStringBounded(data.status, 64)
+      && isStringBounded(data.ageRating, 32)
+      && isStringBounded(data.studio, 200)
+      && isStringBounded(data.ottUrl, 500)
+      && isStringBounded(data.trailerKey, 64)
+      && isStringBounded(data.postCreditNotes, 2000)
+      && isStringBounded(data.manualAnalysis, 6000)
+      && isValidImagesMap(data.images)
+      && isValidThemeMap(data.theme)
+      && data.detailsSnapshot is map
+      && (!('tmdbId' in data) || data.tmdbId == null || (data.tmdbId is int && data.tmdbId >= 1 && data.tmdbId <= 999999999))
+      && (!('seasonNumber' in data) || data.seasonNumber == null || (data.seasonNumber is int && data.seasonNumber >= 0 && data.seasonNumber <= 100))
+      && (!('episodeCount' in data) || data.episodeCount == null || (data.episodeCount is int && data.episodeCount >= 0 && data.episodeCount <= 500))
+      && (!('episodeRuntimes' in data) || isBoundedIntList(data.episodeRuntimes, 100))
+      && data.dataSource in ['tmdb', 'manual', 'mixed']
+      && (!('syncedAt' in data) || data.syncedAt == null || (data.syncedAt is string && data.syncedAt.size() <= 64))
+      && data.locked is bool
+      && isBoundedStringList(data.manualOverrides, 30)
+      && data.verificationStatus in ['verified', 'needs_review', 'unmatched']
+      && data.matchConfidence is number && data.matchConfidence >= 0 && data.matchConfidence <= 100
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'lastReplannedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'lastReplannedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isStringBounded(data.displayName, 120)
+        && isStringBounded(data.lastReplannedAt, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasAll(['userId', 'titleId', 'status', 'watchedMinutes', 'completedEpisodes', 'rating', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'titleId', 'status', 'watchedMinutes', 'completedEpisodes', 'rating', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && isValidSlug(data.titleId)
+        && data.status in ['unwatched', 'watching', 'watched']
+        && data.watchedMinutes is int && data.watchedMinutes >= 0 && data.watchedMinutes <= 100000
+        && data.completedEpisodes is int && data.completedEpisodes >= 0 && data.completedEpisodes <= 500
+        && data.rating is number && data.rating >= 0 && data.rating <= 10
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBattlePlan(data) {
+      return data.keys().hasAll([
+        'userId', 'dailyMinutesBudget', 'startDate', 'preferredDays',
+        'scheduleItems', 'totalRemainingMinutes', 'estimatedFinishDate',
+        'catalogVersion', 'lastReplannedAt', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'dailyMinutesBudget', 'startDate', 'preferredDays',
+        'scheduleItems', 'totalRemainingMinutes', 'estimatedFinishDate',
+        'catalogVersion', 'lastReplannedAt', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId)
+      && data.dailyMinutesBudget is int && data.dailyMinutesBudget >= 15 && data.dailyMinutesBudget <= 720
+      && isStringBounded(data.startDate, 32)
+      && isBoundedIntList(data.preferredDays, 7)
+      && data.scheduleItems is list && data.scheduleItems.size() <= 250
+      && (data.scheduleItems.size() == 0 || data.scheduleItems[0] is map)
+      && data.totalRemainingMinutes is int && data.totalRemainingMinutes >= 0 && data.totalRemainingMinutes <= 500000
+      && isStringBounded(data.estimatedFinishDate, 32)
+      && isStringBounded(data.catalogVersion, 64)
+      && isStringBounded(data.lastReplannedAt, 40)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetId', 'summary', 'diffSummary', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetId', 'summary', 'diffSummary', 'createdAt'])
+        && isValidId(data.actorUid)
+        && isStringBounded(data.actorEmail, 254)
+        && data.action in [
+          'create_title', 'update_title', 'delete_title', 'reorder_titles',
+          'resync_title', 'seed_catalog', 'bulk_sync', 'resolve_verification',
+          'replan_all', 'upload_image'
+        ]
+        && isStringBounded(data.targetId, 160)
+        && isStringBounded(data.summary, 1000)
+        && isStringBounded(data.diffSummary, 4000)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTmdbCache(data) {
+      return data.keys().hasAll(['cacheKey', 'kind', 'payload', 'expiresAtMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['cacheKey', 'kind', 'payload', 'expiresAtMs', 'createdAt', 'updatedAt'])
+        && isValidId(data.cacheKey)
+        && data.kind in ['search', 'movie', 'tv', 'season']
+        && data.payload is map
+        && data.expiresAtMs is int && data.expiresAtMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReplanJob(data) {
+      return data.keys().hasAll(['actorUid', 'trigger', 'status', 'usersUpdated', 'titlesCount', 'errorMessage', 'createdAt', 'completedAt'])
+        && data.keys().hasOnly(['actorUid', 'trigger', 'status', 'usersUpdated', 'titlesCount', 'errorMessage', 'createdAt', 'completedAt'])
+        && isValidId(data.actorUid)
+        && data.trigger in ['manual', 'nightly', 'catalog_change']
+        && data.status in ['running', 'completed', 'failed']
+        && data.usersUpdated is int && data.usersUpdated >= 0 && data.usersUpdated <= 1000000
+        && data.titlesCount is int && data.titlesCount >= 0 && data.titlesCount <= 10000
+        && isStringBounded(data.errorMessage, 1000)
+        && data.createdAt is timestamp
+        && isStringBounded(data.completedAt, 40);
+    }
+
+    // 4. Collection Rules
+
+    match /titles/{titleId} {
+      allow get: if isValidId(titleId) && (resource == null || existing().visibility == 'public' || isAdmin());
+      allow list: if resource.data.visibility == 'public' || isAdmin();
+      allow create: if isVerified()
+        && isValidSlug(titleId)
+        && isValidTitle(incoming())
+        && incoming().slug == titleId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerified()
+        && isValidSlug(titleId)
+        && isValidTitle(incoming())
+        && incoming().slug == existing().slug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isVerified() && isValidSlug(titleId) && isAdmin();
+    }
+
+    // Admin records are read-only from the app; grant/revoke admin access strictly in the production Firestore database.
+    match /admins/{uid} {
+      allow get: if isVerified() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && request.auth.uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'lastReplannedAt', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      match /progress/{titleId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidSlug(titleId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && resource.data.userId == userId;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidSlug(titleId)
+          && isValidProgress(incoming())
+          && request.auth.uid == userId
+          && incoming().userId == userId
+          && incoming().titleId == titleId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && exists(/databases/$(database)/documents/titles/$(titleId));
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidSlug(titleId)
+          && isValidProgress(incoming())
+          && incoming().userId == existing().userId
+          && incoming().titleId == existing().titleId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (request.auth.uid == userId || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'watchedMinutes', 'completedEpisodes', 'rating', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(userId) && isValidSlug(titleId) && (request.auth.uid == userId || isAdmin());
+      }
+
+      match /battle_plans/{planId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(planId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && resource.data.userId == userId;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(planId)
+          && isValidBattlePlan(incoming())
+          && incoming().userId == userId
+          && (request.auth.uid == userId || isAdmin())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(planId)
+          && isValidBattlePlan(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly([
+              'dailyMinutesBudget', 'startDate', 'preferredDays', 'scheduleItems',
+              'totalRemainingMinutes', 'estimatedFinishDate', 'catalogVersion',
+              'lastReplannedAt', 'updatedAt'
+            ])) ||
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+              'scheduleItems', 'totalRemainingMinutes', 'estimatedFinishDate',
+              'catalogVersion', 'lastReplannedAt', 'updatedAt'
+            ]))
+          );
+        allow delete: if isVerified() && isValidId(userId) && isValidId(planId) && (request.auth.uid == userId || isAdmin());
+      }
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if isVerified() && isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /tmdb_cache/{cacheKey} {
+      allow get: if isVerified() && isValidId(cacheKey) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(cacheKey)
+        && isValidTmdbCache(incoming())
+        && incoming().cacheKey == cacheKey
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerified()
+        && isValidId(cacheKey)
+        && isValidTmdbCache(incoming())
+        && incoming().cacheKey == existing().cacheKey
+        && incoming().kind == existing().kind
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isVerified() && isValidId(cacheKey) && isAdmin();
+    }
+
+    match /replan_jobs/{jobId} {
+      allow get: if isVerified() && isValidId(jobId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(jobId)
+        && isValidReplanJob(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerified()
+        && isValidId(jobId)
+        && isValidReplanJob(incoming())
+        && incoming().actorUid == existing().actorUid
+        && incoming().createdAt == existing().createdAt
+        && existing().status == 'running'
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'usersUpdated', 'titlesCount', 'errorMessage', 'completedAt']);
+      allow delete: if false;
+    }
+  }
+}

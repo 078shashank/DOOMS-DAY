@@ -1,0 +1,6 @@
+{
+  "name": "MCU Timeline Catalog & API",
+  "description": "Database-first 81-title MCU chronological catalog API, Firestore schema, TMDB sync pipeline, and admin verification workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
