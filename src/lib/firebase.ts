@@ -17,16 +17,29 @@ import firebaseAppletConfig from '../../firebase-applet-config.json';
 
 const env = import.meta.env || {};
 
+const resolvedProjectId =
+  (env.VITE_FIREBASE_PROJECT_ID || '').trim() || firebaseAppletConfig.projectId;
+const rawAuthDomain = (env.VITE_FIREBASE_AUTH_DOMAIN || '').trim();
+const resolvedAuthDomain =
+  rawAuthDomain &&
+  !rawAuthDomain.endsWith('.vercel.app') &&
+  !rawAuthDomain.includes('localhost')
+    ? rawAuthDomain
+    : `${resolvedProjectId}.firebaseapp.com`;
+
 const resolvedFirebaseConfig = {
-  projectId: env.VITE_FIREBASE_PROJECT_ID || firebaseAppletConfig.projectId,
-  appId: env.VITE_FIREBASE_APP_ID || firebaseAppletConfig.appId,
-  apiKey: env.VITE_FIREBASE_API_KEY || firebaseAppletConfig.apiKey,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || firebaseAppletConfig.authDomain,
+  projectId: resolvedProjectId,
+  appId: (env.VITE_FIREBASE_APP_ID || '').trim() || firebaseAppletConfig.appId,
+  apiKey: (env.VITE_FIREBASE_API_KEY || '').trim() || firebaseAppletConfig.apiKey,
+  authDomain: resolvedAuthDomain,
   firestoreDatabaseId:
-    env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || firebaseAppletConfig.firestoreDatabaseId,
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || firebaseAppletConfig.storageBucket,
+    (env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '').trim() ||
+    firebaseAppletConfig.firestoreDatabaseId,
+  storageBucket:
+    (env.VITE_FIREBASE_STORAGE_BUCKET || '').trim() || firebaseAppletConfig.storageBucket,
   messagingSenderId:
-    env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseAppletConfig.messagingSenderId,
+    (env.VITE_FIREBASE_MESSAGING_SENDER_ID || '').trim() ||
+    firebaseAppletConfig.messagingSenderId,
 };
 
 const app = initializeApp(resolvedFirebaseConfig);
