@@ -2,8 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import { createApiApp } from './server/createApiApp.ts';
-import { replanSchedulerState, computeNextNightlyIso } from './server/battlePlan.ts';
+import { createApiApp } from './server/createApiApp.js';
+import { replanSchedulerState, computeNextNightlyIso } from './server/battlePlan.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import bundledFirebaseConfig from '../firebase-applet-config.json' with { type: 'json' };
+import { fileURLToPath } from 'url';
 
 export interface FirebaseAppletConfig {
   projectId: string;
@@ -14,31 +14,63 @@ export interface FirebaseAppletConfig {
 
 let cachedConfig: FirebaseAppletConfig | null = null;
 
-export function getFirebaseConfig(): FirebaseAppletConfig {
-  if (cachedConfig) return cachedConfig;
-  let base: FirebaseAppletConfig = bundledFirebaseConfig as FirebaseAppletConfig;
+function readBundledConfigFile(): Partial<FirebaseAppletConfig> {
+  const candidates: string[] = [
+    path.resolve(process.cwd(), 'firebase-applet-config.json'),
+  ];
   try {
-    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-    const raw = fs.readFileSync(configPath, 'utf-8');
-    base = JSON.parse(raw) as FirebaseAppletConfig;
+    const currentDir = path.dirname(fileURLToPath(import.meta.url));
+    candidates.push(
+      path.resolve(currentDir, '../firebase-applet-config.json'),
+      path.resolve(currentDir, '../../firebase-applet-config.json')
+    );
   } catch {
-    // Use bundledFirebaseConfig fallback
+    // Ignore if import.meta.url is unavailable
   }
 
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const raw = fs.readFileSync(candidate, 'utf-8');
+        return JSON.parse(raw) as Partial<FirebaseAppletConfig>;
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+  return {};
+}
+
+function cleanEnv(val?: string): string {
+  return (val || '').trim();
+}
+
+export function getFirebaseConfig(): FirebaseAppletConfig {
+  if (cachedConfig) return cachedConfig;
+  const base = readBundledConfigFile();
+
+  const projectId =
+    cleanEnv(process.env.VITE_FIREBASE_PROJECT_ID) ||
+    cleanEnv(process.env.FIREBASE_PROJECT_ID) ||
+    cleanEnv(base.projectId);
+
   cachedConfig = {
-    projectId:
-      process.env.VITE_FIREBASE_PROJECT_ID ||
-      process.env.FIREBASE_PROJECT_ID ||
-      base.projectId,
-    appId: process.env.VITE_FIREBASE_APP_ID || base.appId,
-    apiKey: process.env.VITE_FIREBASE_API_KEY || base.apiKey,
-    authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN || base.authDomain,
+    projectId,
+    appId: cleanEnv(process.env.VITE_FIREBASE_APP_ID) || cleanEnv(base.appId),
+    apiKey: cleanEnv(process.env.VITE_FIREBASE_API_KEY) || cleanEnv(base.apiKey),
+    authDomain:
+      cleanEnv(process.env.VITE_FIREBASE_AUTH_DOMAIN) ||
+      cleanEnv(base.authDomain) ||
+      (projectId ? `${projectId}.firebaseapp.com` : ''),
     firestoreDatabaseId:
-      process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ||
-      process.env.FIREBASE_FIRESTORE_DATABASE_ID ||
-      base.firestoreDatabaseId,
-    storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET || base.storageBucket,
-    messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID || base.messagingSenderId,
+      cleanEnv(process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID) ||
+      cleanEnv(process.env.FIREBASE_FIRESTORE_DATABASE_ID) ||
+      cleanEnv(base.firestoreDatabaseId) ||
+      '(default)',
+    storageBucket:
+      cleanEnv(process.env.VITE_FIREBASE_STORAGE_BUCKET) || cleanEnv(base.storageBucket),
+    messagingSenderId:
+      cleanEnv(process.env.VITE_FIREBASE_MESSAGING_SENDER_ID) || cleanEnv(base.messagingSenderId),
   };
   return cachedConfig;
 }

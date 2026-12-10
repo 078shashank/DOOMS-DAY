@@ -1,5 +1,5 @@
-import type { MediaType, TitleTheme, TitleType } from '../shared/types.ts';
-import { resolveDirectOttUrl } from '../shared/ottLinks.ts';
+import type { MediaType, TitleTheme, TitleType } from '../shared/types.js';
+import { resolveDirectOttUrl } from '../shared/ottLinks.js';
 
 export interface SeedTitleEntry {
   slug: string;

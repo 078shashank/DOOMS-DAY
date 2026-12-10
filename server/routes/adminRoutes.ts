@@ -8,7 +8,7 @@ import type {
   BattlePlanRecord,
   ImageSlot,
   MediaType,
-} from '../../shared/types.ts';
+} from '../../shared/types.js';
 import {
   ChangeMatchSchema,
   CreateTitleSchema,
@@ -20,9 +20,9 @@ import {
   SLUG_REGEX,
   TmdbSearchQuerySchema,
   UpdateTitleSchema,
-} from '../../shared/validation.ts';
-import { createRateLimiter, requireAdmin } from '../auth.ts';
-import { createAuditLogWrite, replanSchedulerState } from '../battlePlan.ts';
+} from '../../shared/validation.js';
+import { createRateLimiter, requireAdmin } from '../auth.js';
+import { createAuditLogWrite, replanSchedulerState } from '../battlePlan.js';
 import {
   applyResyncAtomic,
   changeTmdbMatchAtomic,
@@ -40,10 +40,10 @@ import {
   seedCatalog81,
   toTitleListItem,
   updateTitleAtomic,
-} from '../catalogService.ts';
-import { buildUpdateWrite, fsCommit, fsGetDoc, fsRunQuery } from '../firestoreRest.ts';
-import { fetchTmdbPreview, fetchTmdbSeason, searchTmdb, TmdbError } from '../tmdb.ts';
-import { MAX_UPLOAD_BYTES, storeValidatedImage } from '../uploads.ts';
+} from '../catalogService.js';
+import { buildUpdateWrite, fsCommit, fsGetDoc, fsRunQuery } from '../firestoreRest.js';
+import { fetchTmdbPreview, fetchTmdbSeason, searchTmdb, TmdbError } from '../tmdb.js';
+import { MAX_UPLOAD_BYTES, storeValidatedImage } from '../uploads.js';
 
 export const adminRouter = Router();
 

@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { put } from '@vercel/blob';
 import type { Request, Response } from 'express';
-import type { ImageSlot } from '../shared/types.ts';
+import type { ImageSlot } from '../shared/types.js';
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 

@@ -13,15 +13,15 @@ import type {
   TitleRecord,
   TmdbPreviewPayload,
   UserProgress,
-} from '../shared/types.ts';
-import { resolveMediaUrl } from '../shared/types.ts';
-import { resolveDirectOttUrl } from '../shared/ottLinks.ts';
+} from '../shared/types.js';
+import { resolveMediaUrl } from '../shared/types.js';
+import { resolveDirectOttUrl } from '../shared/ottLinks.js';
 import type { z } from 'zod';
 import {
   CreateTitleSchema,
   UpdateTitleSchema,
   slugifyTitle,
-} from '../shared/validation.ts';
+} from '../shared/validation.js';
 import {
   buildCreateWrite,
   buildDeleteWrite,
@@ -31,19 +31,19 @@ import {
   fsGetDoc,
   fsRunQuery,
   type FsWrite,
-} from './firestoreRest.ts';
+} from './firestoreRest.js';
 import {
   computeBattlePlanSchedule,
   createAuditLogWrite,
   markCatalogMutated,
-} from './battlePlan.ts';
-import { MCU_SEED_56 } from './seedCatalog.ts';
+} from './battlePlan.js';
+import { MCU_SEED_56 } from './seedCatalog.js';
 import {
   computeMatchConfidence,
   fetchTmdbPreview,
   searchTmdb,
-} from './tmdb.ts';
-import type { VerifiedUser } from './auth.ts';
+} from './tmdb.js';
+import type { VerifiedUser } from './auth.js';
 
 const DEFAULT_SNAPSHOT: DetailsSnapshot = {
   cast: [],

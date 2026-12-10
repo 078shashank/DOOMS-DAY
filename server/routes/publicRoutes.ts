@@ -1,16 +1,16 @@
 import { Router } from 'express';
-import type { AuthMeResponse, BattlePlanRecord, StreakEntry, UserProgress } from '../../shared/types.ts';
-import { resolveMediaUrl } from '../../shared/types.ts';
-import { BattlePlanSettingsSchema, ProgressUpdateSchema, SLUG_REGEX } from '../../shared/validation.ts';
-import { createRateLimiter, optionalAuth, requireAuth } from '../auth.ts';
-import { computeBattlePlanSchedule } from '../battlePlan.ts';
+import type { AuthMeResponse, BattlePlanRecord, StreakEntry, UserProgress } from '../../shared/types.js';
+import { resolveMediaUrl } from '../../shared/types.js';
+import { BattlePlanSettingsSchema, ProgressUpdateSchema, SLUG_REGEX } from '../../shared/validation.js';
+import { createRateLimiter, optionalAuth, requireAuth } from '../auth.js';
+import { computeBattlePlanSchedule } from '../battlePlan.js';
 import {
   getTitleBySlug,
   listTitles,
   listUserProgress,
   toTitleDetailResponse,
   toTitleListItem,
-} from '../catalogService.ts';
+} from '../catalogService.js';
 import {
   buildCreateWrite,
   buildUpdateWrite,
@@ -18,9 +18,9 @@ import {
   fsGetDoc,
   getFirebaseConfig,
   type FsWrite,
-} from '../firestoreRest.ts';
-import { isTmdbConfigured } from '../tmdb.ts';
-import { isBlobConfigured, serveLocalUpload } from '../uploads.ts';
+} from '../firestoreRest.js';
+import { isTmdbConfigured } from '../tmdb.js';
+import { isBlobConfigured, serveLocalUpload } from '../uploads.js';
 
 export const publicRouter = Router();
 

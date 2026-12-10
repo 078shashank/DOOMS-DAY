@@ -1,14 +1,14 @@
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import type { NextFunction, Request, Response } from 'express';
-import type { UserRole } from '../shared/types.ts';
+import type { UserRole } from '../shared/types.js';
 import {
   buildCreateWrite,
   buildUpdateWrite,
   fsCommit,
   fsGetDoc,
   getFirebaseConfig,
-} from './firestoreRest.ts';
+} from './firestoreRest.js';
 
 export interface VerifiedUser {
   uid: string;

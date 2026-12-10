@@ -8,9 +8,9 @@ import type {
   TmdbSearchCandidate,
   TmdbSeasonOption,
   TmdbSeasonPreview,
-} from '../shared/types.ts';
-import { resolveMediaUrl } from '../shared/types.ts';
-import { buildCreateWrite, buildUpdateWrite, fsCommit, fsGetDoc } from './firestoreRest.ts';
+} from '../shared/types.js';
+import { resolveMediaUrl } from '../shared/types.js';
+import { buildCreateWrite, buildUpdateWrite, fsCommit, fsGetDoc } from './firestoreRest.js';
 
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const SEARCH_TTL_MS = 15 * 60 * 1000; // 15 minutes

@@ -1,8 +1,8 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
-import { FirestoreRestError } from './firestoreRest.ts';
-import { publicRouter } from './routes/publicRoutes.ts';
-import { adminRouter } from './routes/adminRoutes.ts';
+import { FirestoreRestError } from './firestoreRest.js';
+import { publicRouter } from './routes/publicRoutes.js';
+import { adminRouter } from './routes/adminRoutes.js';
 
 export function createApiApp(): Express {
   const app = express();

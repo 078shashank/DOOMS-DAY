@@ -16,6 +16,7 @@ import {
   updateUserProgress,
 } from './lib/apiClient';
 import {
+  auth as firebaseAuth,
   onFirebaseAuthChanged,
   signInWithGoogle,
   signOutUser,
@@ -159,7 +160,27 @@ export default function App() {
         setMode('consumer');
       }
     } catch {
-      setAuth(null);
+      const fbUser = firebaseAuth.currentUser;
+      if (fbUser) {
+        setAuth({
+          authenticated: true,
+          uid: fbUser.uid,
+          email: fbUser.email ?? null,
+          emailVerified: fbUser.emailVerified,
+          displayName: fbUser.displayName ?? fbUser.email?.split('@')[0] ?? 'User',
+          role: 'user',
+          isAdmin: false,
+          serverConfig: {
+            tmdbConfigured: false,
+            blobConfigured: false,
+            projectId: '',
+            databaseId: '',
+          },
+        });
+        setPrefs(loadUserPreferences(fbUser.uid));
+      } else {
+        setAuth(null);
+      }
       setMode('consumer');
     } finally {
       setAuthReady(true);

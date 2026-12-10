@@ -4,8 +4,8 @@ import type {
   BattlePlanScheduleItem,
   TitleRecord,
   UserProgress,
-} from '../shared/types.ts';
-import { buildCreateWrite, type FsWrite } from './firestoreRest.ts';
+} from '../shared/types.js';
+import { buildCreateWrite, type FsWrite } from './firestoreRest.js';
 
 export function computeCatalogVersion(titles: Pick<TitleRecord, 'slug' | 'order' | 'runtimeMinutes'>[]): string {
   const sig = titles
