@@ -22,5 +22,5 @@
     },
     "noEmit": true
   },
-  "exclude": ["dist", "api/index.mjs"]
+  "exclude": ["dist", "api/index.js"]
 }
