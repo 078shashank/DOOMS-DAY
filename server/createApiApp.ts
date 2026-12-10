@@ -65,6 +65,7 @@ export function createApiApp(): Express {
         error: err.message,
         code: err.status === 403 ? 'FIRESTORE_PERMISSION_DENIED' : 'FIRESTORE_ERROR',
         firestoreStatus: err.status,
+        ...(req.user?.isAdmin && writeSummary ? { writeSummary } : {}),
       });
     }
 

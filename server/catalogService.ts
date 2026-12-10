@@ -275,86 +275,133 @@ function deriveDataSource(
   return 'tmdb';
 }
 
+function sanitizeTitleImages(raw: Partial<TitleImages> | undefined): TitleImages {
+  const posterPath = String(raw?.posterPath || '').trim().slice(0, 500);
+  const backdropPath = String(raw?.backdropPath || '').trim().slice(0, 500);
+  const logoPath = String(raw?.logoPath || '').trim().slice(0, 500);
+  const streakBackdrops = Array.isArray(raw?.streakBackdrops)
+    ? raw.streakBackdrops
+        .map((p) => String(p || '').trim().slice(0, 500))
+        .filter(Boolean)
+        .slice(0, 12)
+    : [];
+
+  const inferSource = (pathVal: string, requested?: TitleImages['posterSource']): TitleImages['posterSource'] => {
+    if (!pathVal) return 'none';
+    if (requested === 'tmdb' || requested === 'upload') return requested;
+    return pathVal.startsWith('/api/uploads/') || pathVal.startsWith('https://') ? 'upload' : 'tmdb';
+  };
+
+  return {
+    posterPath,
+    backdropPath,
+    logoPath,
+    streakBackdrops,
+    posterSource: inferSource(posterPath, raw?.posterSource),
+    backdropSource: inferSource(backdropPath, raw?.backdropSource),
+    logoSource: inferSource(logoPath, raw?.logoSource),
+  };
+}
+
+function sanitizeTitleTheme(raw: Partial<TitleRecord['theme']> | undefined): TitleRecord['theme'] {
+  return {
+    primaryAccent: String(raw?.primaryAccent || '#C8102E').trim().slice(0, 32) || '#C8102E',
+    secondaryAccent: String(raw?.secondaryAccent || '#D4AF37').trim().slice(0, 32) || '#D4AF37',
+    particleStyle: String(raw?.particleStyle || 'embers').trim().slice(0, 64) || 'embers',
+    emblem: String(raw?.emblem || 'shield').trim().slice(0, 64) || 'shield',
+  };
+}
+
 function buildTitleDocumentPayload(
   slug: string,
   order: number,
   input: z.infer<typeof CreateTitleSchema>
 ): Record<string, unknown> {
-  const tmdbId = input.tmdbId ?? null;
-  const images: TitleImages = {
-    ...DEFAULT_IMAGES,
-    ...input.images,
-    posterSource:
-      input.images.posterPath
-        ? input.images.posterSource !== 'none'
-          ? input.images.posterSource
-          : input.images.posterPath.startsWith('/api/uploads/') || input.images.posterPath.startsWith('https://')
-            ? 'upload'
-            : 'tmdb'
-        : 'none',
-    backdropSource:
-      input.images.backdropPath
-        ? input.images.backdropSource !== 'none'
-          ? input.images.backdropSource
-          : input.images.backdropPath.startsWith('/api/uploads/') || input.images.backdropPath.startsWith('https://')
-            ? 'upload'
-            : 'tmdb'
-        : 'none',
-    logoSource:
-      input.images.logoPath
-        ? input.images.logoSource !== 'none'
-          ? input.images.logoSource
-          : input.images.logoPath.startsWith('/api/uploads/') || input.images.logoPath.startsWith('https://')
-            ? 'upload'
-            : 'tmdb'
-        : 'none',
-  };
+  const rawTmdbId = input.tmdbId ?? null;
+  const tmdbId =
+    rawTmdbId !== null && Number.isFinite(Number(rawTmdbId)) && Number(rawTmdbId) >= 1
+      ? Math.max(1, Math.min(999999999, Math.round(Number(rawTmdbId))))
+      : null;
 
+  const images = sanitizeTitleImages({ ...DEFAULT_IMAGES, ...input.images });
+  const theme = sanitizeTitleTheme(input.theme);
   const dataSource = deriveDataSource(input.dataSource, tmdbId, images);
   const verificationStatus =
     input.verificationStatus ||
     (tmdbId || images.posterPath ? 'verified' : 'unmatched');
 
+  const safeOrder = Math.max(1, Math.min(10000, Math.round(Number(order) || 1)));
+  const safeYear = Math.max(1900, Math.min(2100, Math.round(Number(input.releaseYear) || new Date().getFullYear())));
+  const safeRuntime = Math.max(0, Math.min(100000, Math.round(Number(input.runtimeMinutes) || 0)));
+  const safeSeasonNumber =
+    input.seasonNumber !== null && input.seasonNumber !== undefined && Number.isFinite(Number(input.seasonNumber))
+      ? Math.max(0, Math.min(100, Math.round(Number(input.seasonNumber))))
+      : null;
+  const safeEpisodeCount =
+    input.episodeCount !== null && input.episodeCount !== undefined && Number.isFinite(Number(input.episodeCount))
+      ? Math.max(0, Math.min(500, Math.round(Number(input.episodeCount))))
+      : null;
+  const safeEpisodeRuntimes = Array.isArray(input.episodeRuntimes)
+    ? input.episodeRuntimes
+        .slice(0, 100)
+        .map((r) => Math.max(0, Math.min(1000, Math.round(Number(r) || 0))))
+    : [];
+  const safeGenres = Array.isArray(input.genres)
+    ? input.genres
+        .map((g) => String(g || '').trim().slice(0, 120))
+        .filter(Boolean)
+        .slice(0, 12)
+    : [];
+  const safeManualOverrides = Array.isArray(input.manualOverrides)
+    ? input.manualOverrides
+        .map((m) => String(m || '').trim().slice(0, 120))
+        .filter(Boolean)
+        .slice(0, 30)
+    : [];
+  const safeTitle = String(input.title || '').trim().slice(0, 200) || 'Untitled';
+  const safeOriginalTitle = (String(input.originalTitle || '').trim() || safeTitle).slice(0, 200);
+  const safeConfidence =
+    typeof input.matchConfidence === 'number' && Number.isFinite(input.matchConfidence)
+      ? Math.max(0, Math.min(100, Math.round(input.matchConfidence)))
+      : tmdbId
+        ? 100
+        : 0;
+
   return {
     slug,
-    order,
-    title: input.title,
-    originalTitle: input.originalTitle || input.title,
-    releaseYear: input.releaseYear,
-    releaseDate: input.releaseDate || `${input.releaseYear}-01-01`,
-    saga: input.saga,
+    order: safeOrder,
+    title: safeTitle,
+    originalTitle: safeOriginalTitle,
+    releaseYear: safeYear,
+    releaseDate: String(input.releaseDate || `${safeYear}-01-01`).trim().slice(0, 32),
+    saga: String(input.saga || 'Multiverse Saga').trim().slice(0, 100) || 'Multiverse Saga',
     type: input.type,
     mediaType: input.mediaType,
     visibility: input.visibility,
-    runtimeMinutes: input.runtimeMinutes,
-    overview: input.overview,
-    tagline: input.tagline,
-    genres: input.genres,
-    status: input.status,
-    ageRating: input.ageRating,
-    studio: input.studio,
-    ottUrl: input.ottUrl,
-    trailerKey: input.trailerKey,
-    postCreditNotes: input.postCreditNotes,
-    manualAnalysis: input.manualAnalysis,
+    runtimeMinutes: safeRuntime,
+    overview: String(input.overview || '').slice(0, 4000),
+    tagline: String(input.tagline || '').slice(0, 400),
+    genres: safeGenres,
+    status: String(input.status || 'Released').trim().slice(0, 64) || 'Released',
+    ageRating: String(input.ageRating || '').trim().slice(0, 32),
+    studio: String(input.studio || 'Marvel Studios').trim().slice(0, 200) || 'Marvel Studios',
+    ottUrl: String(input.ottUrl || '').trim().slice(0, 500),
+    trailerKey: String(input.trailerKey || '').trim().slice(0, 64),
+    postCreditNotes: String(input.postCreditNotes || '').slice(0, 2000),
+    manualAnalysis: String(input.manualAnalysis || '').slice(0, 6000),
     images,
-    theme: input.theme,
+    theme,
     detailsSnapshot: { ...DEFAULT_SNAPSHOT, ...input.detailsSnapshot },
     tmdbId,
-    seasonNumber: input.seasonNumber ?? null,
-    episodeCount: input.episodeCount ?? null,
-    episodeRuntimes: input.episodeRuntimes || [],
+    seasonNumber: safeSeasonNumber,
+    episodeCount: safeEpisodeCount,
+    episodeRuntimes: safeEpisodeRuntimes,
     dataSource,
-    syncedAt: tmdbId ? new Date().toISOString() : null,
+    syncedAt: tmdbId ? new Date().toISOString().slice(0, 40) : null,
     locked: Boolean(input.locked),
-    manualOverrides: input.manualOverrides || [],
+    manualOverrides: safeManualOverrides,
     verificationStatus,
-    matchConfidence:
-      typeof input.matchConfidence === 'number'
-        ? input.matchConfidence
-        : tmdbId
-          ? 100
-          : 0,
+    matchConfidence: safeConfidence,
   };
 }
 
@@ -506,6 +553,27 @@ export async function updateTitleAtomic(
   if (input.manualOverrides !== undefined) {
     nextManualOverrides.clear();
     for (const f of input.manualOverrides) nextManualOverrides.add(f);
+  }
+
+  if (patch.images !== undefined) {
+    patch.images = sanitizeTitleImages(patch.images as Partial<TitleImages>);
+  }
+  if (patch.theme !== undefined) {
+    patch.theme = sanitizeTitleTheme(patch.theme as Partial<TitleRecord['theme']>);
+  }
+  if (patch.tmdbId !== undefined && patch.tmdbId !== null) {
+    patch.tmdbId = Math.max(1, Math.min(999999999, Math.round(Number(patch.tmdbId))));
+  }
+  if (patch.seasonNumber !== undefined && patch.seasonNumber !== null) {
+    patch.seasonNumber = Math.max(0, Math.min(100, Math.round(Number(patch.seasonNumber))));
+  }
+  if (patch.episodeCount !== undefined && patch.episodeCount !== null) {
+    patch.episodeCount = Math.max(0, Math.min(500, Math.round(Number(patch.episodeCount))));
+  }
+  if (Array.isArray(patch.episodeRuntimes)) {
+    patch.episodeRuntimes = (patch.episodeRuntimes as unknown[])
+      .slice(0, 100)
+      .map((r) => Math.max(0, Math.min(1000, Math.round(Number(r) || 0))));
   }
 
   const nextImages = (patch.images as TitleImages | undefined) || current.images;

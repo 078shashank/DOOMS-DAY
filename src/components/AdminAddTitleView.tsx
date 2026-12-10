@@ -240,29 +240,33 @@ export function AdminAddTitleView({ onNotify, onCreated }: AdminAddTitleViewProp
         mode === 'manual' || !preview ? 'manual' : hasUpload ? 'mixed' : 'tmdb';
 
       const payload = {
-        title,
-        originalTitle: originalTitle || title,
-        releaseYear: Number(releaseYear),
-        releaseDate,
-        saga,
+        title: title.trim(),
+        originalTitle: (originalTitle || title).trim().slice(0, 200),
+        releaseYear: Math.round(Number(releaseYear) || new Date().getFullYear()),
+        releaseDate: (releaseDate || '').trim().slice(0, 32),
+        saga: (saga || 'Multiverse Saga').trim().slice(0, 100),
         type: entryType,
         mediaType,
         visibility: 'public',
-        runtimeMinutes: Number(runtimeMinutes),
-        overview,
-        tagline,
+        runtimeMinutes: Math.max(0, Math.round(Number(runtimeMinutes) || 0)),
+        overview: overview.slice(0, 4000),
+        tagline: tagline.slice(0, 400),
         genres: genresText
           .split(',')
-          .map((g) => g.trim())
-          .filter(Boolean),
-        status,
-        ageRating,
-        studio,
-        ottUrl,
-        trailerKey,
-        postCreditNotes,
-        manualAnalysis,
-        images,
+          .map((g) => g.trim().slice(0, 60))
+          .filter(Boolean)
+          .slice(0, 12),
+        status: (status || 'Released').trim().slice(0, 64),
+        ageRating: (ageRating || '').trim().slice(0, 32),
+        studio: (studio || 'Marvel Studios').trim().slice(0, 200),
+        ottUrl: ottUrl.trim(),
+        trailerKey: trailerKey.trim().slice(0, 64),
+        postCreditNotes: postCreditNotes.slice(0, 2000),
+        manualAnalysis: manualAnalysis.slice(0, 6000),
+        images: {
+          ...images,
+          streakBackdrops: images.streakBackdrops.filter(Boolean).slice(0, 12),
+        },
         theme: {
           primaryAccent,
           secondaryAccent,
@@ -271,13 +275,13 @@ export function AdminAddTitleView({ onNotify, onCreated }: AdminAddTitleViewProp
         },
         detailsSnapshot: preview
           ? {
-              cast: preview.credits.cast,
-              directors: preview.credits.directors,
-              creators: preview.credits.creators,
+              cast: preview.credits.cast.slice(0, 20),
+              directors: preview.credits.directors.slice(0, 10),
+              creators: preview.credits.creators.slice(0, 10),
               availablePosters: preview.images.posters.slice(0, 20),
               availableBackdrops: preview.images.backdrops.slice(0, 20),
               availableLogos: preview.images.logos.slice(0, 12),
-              episodesSummary: preview.selectedSeason?.episodesSummary || [],
+              episodesSummary: (preview.selectedSeason?.episodesSummary || []).slice(0, 60),
             }
           : {
               cast: [],
@@ -289,9 +293,14 @@ export function AdminAddTitleView({ onNotify, onCreated }: AdminAddTitleViewProp
               episodesSummary: [],
             },
         tmdbId: preview?.tmdbId ?? null,
-        seasonNumber: mediaType === 'tv' ? selectedSeasonNum : null,
-        episodeCount: mediaType === 'tv' ? episodeCount : null,
-        episodeRuntimes: mediaType === 'tv' ? episodeRuntimes : [],
+        seasonNumber:
+          mediaType === 'tv' && selectedSeasonNum !== null ? Math.round(selectedSeasonNum) : null,
+        episodeCount:
+          mediaType === 'tv' && episodeCount !== null ? Math.round(episodeCount) : null,
+        episodeRuntimes:
+          mediaType === 'tv'
+            ? episodeRuntimes.slice(0, 100).map((r) => Math.max(0, Math.round(Number(r) || 0)))
+            : [],
         dataSource,
         positionMode,
         anchorSlug: positionMode === 'before' || positionMode === 'after' ? anchorSlug : undefined,

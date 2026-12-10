@@ -49,7 +49,7 @@ service cloud.firestore {
     }
 
     function isBoundedIntList(arr, maxLen) {
-      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is int);
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is number);
     }
 
     // 3. Entity Validation Blueprints (Anti-Update-Gap)
@@ -120,10 +120,10 @@ service cloud.firestore {
       && isValidImagesMap(data.images)
       && isValidThemeMap(data.theme)
       && data.detailsSnapshot is map
-      && (!('tmdbId' in data) || data.tmdbId == null || (data.tmdbId is int && data.tmdbId >= 1 && data.tmdbId <= 999999999))
-      && (!('seasonNumber' in data) || data.seasonNumber == null || (data.seasonNumber is int && data.seasonNumber >= 0 && data.seasonNumber <= 100))
-      && (!('episodeCount' in data) || data.episodeCount == null || (data.episodeCount is int && data.episodeCount >= 0 && data.episodeCount <= 500))
-      && (!('episodeRuntimes' in data) || isBoundedIntList(data.episodeRuntimes, 100))
+      && (!('tmdbId' in data) || data.tmdbId == null || (data.tmdbId is number && data.tmdbId >= 1 && data.tmdbId <= 999999999))
+      && (!('seasonNumber' in data) || data.seasonNumber == null || (data.seasonNumber is number && data.seasonNumber >= 0 && data.seasonNumber <= 100))
+      && (!('episodeCount' in data) || data.episodeCount == null || (data.episodeCount is number && data.episodeCount >= 0 && data.episodeCount <= 500))
+      && (!('episodeRuntimes' in data) || data.episodeRuntimes == null || isBoundedIntList(data.episodeRuntimes, 100))
       && data.dataSource in ['tmdb', 'manual', 'mixed']
       && (!('syncedAt' in data) || data.syncedAt == null || (data.syncedAt is string && data.syncedAt.size() <= 64))
       && data.locked is bool

@@ -362,14 +362,14 @@ function extractMovieAgeRating(releaseDates: unknown): string {
   const pickFrom = us || results[0];
   if (!pickFrom?.release_dates) return '';
   const cert = pickFrom.release_dates.find((rd) => rd.certification && rd.certification.trim());
-  return cert?.certification?.trim() || '';
+  return (cert?.certification?.trim() || '').slice(0, 32);
 }
 
 function extractTvAgeRating(contentRatings: unknown): string {
   const results = (contentRatings as { results?: { iso_3166_1?: string; rating?: string }[] })?.results;
   if (!Array.isArray(results)) return '';
   const us = results.find((r) => r.iso_3166_1 === 'US');
-  return (us?.rating || results[0]?.rating || '').trim();
+  return (us?.rating || results[0]?.rating || '').trim().slice(0, 32);
 }
 
 function extractTrailers(videos: unknown): {

@@ -266,9 +266,16 @@ export function slugifyTitle(title: string, seasonNumber?: number | null): strin
     .replace(/['’]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 108);
+    .slice(0, 108)
+    .replace(/-+$/g, '');
   const cleanBase = base || 'untitled';
   if (typeof seasonNumber === 'number' && seasonNumber > 0) {
+    const alreadyHasSeason =
+      cleanBase.endsWith(`-season-${seasonNumber}`) ||
+      cleanBase.endsWith(`-s${seasonNumber}`);
+    if (alreadyHasSeason) {
+      return cleanBase;
+    }
     return `${cleanBase}-s${seasonNumber}`;
   }
   return cleanBase;
