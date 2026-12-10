@@ -25,6 +25,7 @@ import { createRateLimiter, requireAdmin } from '../auth.js';
 import { createAuditLogWrite, replanSchedulerState } from '../battlePlan.js';
 import {
   applyResyncAtomic,
+  bulkDeleteTitlesAtomic,
   changeTmdbMatchAtomic,
   computeResyncDiff,
   createTitleAtomic,
@@ -241,6 +242,26 @@ adminRouter.post('/titles/reorder', async (req, res, next) => {
       return res.status(400).json({ error: 'Validation failed.', issues: parsed.error.flatten() });
     }
     const result = await reorderTitlesAtomic(parsed.data.orderedSlugs, req.user!);
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+adminRouter.post('/titles/bulk-delete', heavyJobLimiter, async (req, res, next) => {
+  try {
+    const schema = z.object({
+      deleteAll: z.boolean().optional().default(false),
+      slugs: z.array(z.string().regex(SLUG_REGEX)).max(500).optional().default([]),
+    });
+    const parsed = schema.safeParse(req.body || {});
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid bulk delete payload.', issues: parsed.error.flatten() });
+    }
+    if (!parsed.data.deleteAll && parsed.data.slugs.length === 0) {
+      return res.status(400).json({ error: 'Select at least one title or specify deleteAll: true.' });
+    }
+    const result = await bulkDeleteTitlesAtomic(parsed.data, req.user!);
     return res.json({ ok: true, ...result });
   } catch (err) {
     return next(err);

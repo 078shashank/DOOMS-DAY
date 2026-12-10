@@ -32,7 +32,7 @@ export function AdminSyncVerificationView({
 }: AdminSyncVerificationViewProps) {
   const [seeding, setSeeding] = useState(false);
   const [bulkSyncing, setBulkSyncing] = useState(false);
-  const [batchLimit, setBatchLimit] = useState(56);
+  const [batchLimit, setBatchLimit] = useState(18);
   const [lastReport, setLastReport] = useState<BulkSyncReport | null>(null);
 
   const [loadingQueue, setLoadingQueue] = useState(false);
@@ -81,7 +81,7 @@ export function AdminSyncVerificationView({
     try {
       const res = await adminSeed81();
       onNotify(
-        `Synced 56-title MCU catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.removed ?? 0} removed, ${res.total} total).`,
+        `Synced 18-title Doomsday catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.removed ?? 0} removed, ${res.total} total).`,
         'success'
       );
       onCatalogMutated?.();
@@ -257,9 +257,9 @@ export function AdminSyncVerificationView({
             aria-label="Sync batch size"
             className="min-h-[34px] px-2.5 py-1 text-xs border border-outline-variant rounded bg-surface-container-lowest text-on-surface font-mono"
           >
-            <option value={15}>Batch: 15</option>
+            <option value={10}>Batch: 10</option>
+            <option value={18}>Batch: 18</option>
             <option value={30}>Batch: 30</option>
-            <option value={56}>Batch: 56</option>
           </select>
           <button
             type="button"
@@ -267,7 +267,7 @@ export function AdminSyncVerificationView({
             onClick={() => void handleSeed81()}
             className="min-h-[34px] px-3 py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-[11px] uppercase hover:bg-surface-bright disabled:opacity-50"
           >
-            {seeding ? 'Seeding...' : 'Seed 56 Titles'}
+            {seeding ? 'Syncing...' : 'Sync 18 Titles'}
           </button>
         </div>
       </div>

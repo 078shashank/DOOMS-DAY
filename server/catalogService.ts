@@ -37,7 +37,7 @@ import {
   createAuditLogWrite,
   markCatalogMutated,
 } from './battlePlan.js';
-import { MCU_SEED_56 } from './seedCatalog.js';
+import { MCU_SEED_18 } from './seedCatalog.js';
 import {
   computeMatchConfidence,
   fetchTmdbPreview,
@@ -628,6 +628,65 @@ export async function deleteTitleAtomic(
   return { deletedSlug: slug, resequencedCount };
 }
 
+export async function bulkDeleteTitlesAtomic(
+  options: { slugs?: string[]; deleteAll?: boolean },
+  admin: VerifiedUser
+): Promise<{ deletedCount: number; resequencedCount: number; remainingCount: number }> {
+  const existing = await listTitles({ idToken: admin.idToken, includeDrafts: true });
+  if (existing.length === 0) {
+    return { deletedCount: 0, resequencedCount: 0, remainingCount: 0 };
+  }
+
+  const deleteSet = options.deleteAll
+    ? new Set(existing.map((t) => t.slug))
+    : new Set((options.slugs || []).filter((s) => existing.some((t) => t.slug === s)));
+
+  if (deleteSet.size === 0) {
+    return { deletedCount: 0, resequencedCount: 0, remainingCount: existing.length };
+  }
+
+  const writes: FsWrite[] = [];
+  for (const slug of deleteSet) {
+    writes.push(buildDeleteWrite(`titles/${slug}`));
+  }
+
+  const remaining = existing.filter((t) => !deleteSet.has(t.slug));
+  let resequencedCount = 0;
+  remaining.forEach((t, idx) => {
+    const desiredOrder = idx + 1;
+    if (t.order !== desiredOrder) {
+      writes.push(buildUpdateWrite(`titles/${t.slug}`, { order: desiredOrder }, ['updatedAt']));
+      resequencedCount++;
+    }
+  });
+
+  writes.push(
+    createAuditLogWrite({
+      actorUid: admin.uid,
+      actorEmail: admin.email,
+      action: 'delete_title',
+      targetId: options.deleteAll ? 'catalog-all' : 'bulk-delete',
+      summary: options.deleteAll
+        ? `Deleted all ${deleteSet.size} titles from catalog`
+        : `Bulk deleted ${deleteSet.size} titles and re-sequenced ${resequencedCount} remaining titles`,
+      diffSummary: JSON.stringify({
+        deleteAll: Boolean(options.deleteAll),
+        deletedCount: deleteSet.size,
+        resequencedCount,
+        remainingCount: remaining.length,
+      }),
+    })
+  );
+
+  await fsCommitChunked(writes, admin.idToken);
+  markCatalogMutated();
+  return {
+    deletedCount: deleteSet.size,
+    resequencedCount,
+    remainingCount: remaining.length,
+  };
+}
+
 function previewToIncomingFields(
   preview: TmdbPreviewPayload,
   current: TitleRecord
@@ -923,14 +982,14 @@ export async function seedCatalog81(
 ): Promise<{ inserted: number; skipped: number; updated: number; removed: number; total: number }> {
   const existing = await listTitles({ idToken: admin.idToken, includeDrafts: true });
   const existingMap = new Map(existing.map((t) => [t.slug, t]));
-  const seedSlugSet = new Set(MCU_SEED_56.map((item) => item.slug));
+  const seedSlugSet = new Set(MCU_SEED_18.map((item) => item.slug));
   const writes: FsWrite[] = [];
   let inserted = 0;
   let updated = 0;
   let skipped = 0;
   let removed = 0;
 
-  // Remove all stale entries not in the exact 56-title curated catalog
+  // Remove all stale entries not in the exact 18-title curated catalog
   for (const oldDoc of existing) {
     if (!seedSlugSet.has(oldDoc.slug)) {
       writes.push(buildDeleteWrite(`titles/${oldDoc.slug}`));
@@ -938,7 +997,7 @@ export async function seedCatalog81(
     }
   }
 
-  for (const item of MCU_SEED_56) {
+  for (const item of MCU_SEED_18) {
     const prev = existingMap.get(item.slug);
     if (prev) {
       const needsUpdate =
@@ -1032,14 +1091,14 @@ export async function seedCatalog81(
         actorUid: admin.uid,
         actorEmail: admin.email,
         action: 'seed_catalog',
-        targetId: 'mcu-56',
-        summary: `Replaced & seeded exact 56-title MCU catalog with post-credit scenes (${inserted} inserted, ${updated} updated, ${removed} removed)`,
+        targetId: 'doomsday-18',
+        summary: `Replaced & seeded exact 18-title Road to Doomsday catalog (${inserted} inserted, ${updated} updated, ${removed} removed)`,
         diffSummary: JSON.stringify({
           inserted,
           updated,
           skipped,
           removed,
-          totalSeedList: MCU_SEED_56.length,
+          totalSeedList: MCU_SEED_18.length,
         }),
       })
     );
@@ -1052,7 +1111,7 @@ export async function seedCatalog81(
     updated,
     skipped,
     removed,
-    total: MCU_SEED_56.length,
+    total: MCU_SEED_18.length,
   };
 }
 
@@ -1062,7 +1121,7 @@ export async function runBulkTmdbSync(
 ): Promise<BulkSyncReport> {
   const allTitles = await listTitles({ idToken: admin.idToken, includeDrafts: true });
   const seedQueryBySlug = new Map(
-    MCU_SEED_56.map((s) => [s.slug, s.tmdbSearchQuery || s.title])
+    MCU_SEED_18.map((s) => [s.slug, s.tmdbSearchQuery || s.title])
   );
 
   const candidatesToProcess = allTitles.filter((t) => {
@@ -1072,7 +1131,7 @@ export async function runBulkTmdbSync(
     return true;
   });
 
-  const maxBatch = Math.max(1, Math.min(81, options.limit ?? 56));
+  const maxBatch = Math.max(1, Math.min(81, options.limit ?? 18));
   const batch = candidatesToProcess.slice(0, maxBatch);
 
   const report: BulkSyncReport = {

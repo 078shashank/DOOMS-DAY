@@ -4,6 +4,10 @@
  */
 
 export const HOTSTAR_DIRECT_MOVIE_URLS: Record<string, string> = {
+  // X-Men Universe
+  'x-men': 'https://www.hotstar.com/in/explore?search_query=X-Men%202000',
+  'x2-x-men-united': 'https://www.hotstar.com/in/explore?search_query=X-Men%20United',
+
   // Phase 1
   'iron-man': 'https://www.hotstar.com/in/movies/iron-man/1660000038',
   'the-incredible-hulk': 'https://www.hotstar.com/in/movies/the-incredible-hulk/1000046231',
@@ -74,6 +78,7 @@ export const HOTSTAR_DIRECT_MOVIE_URLS: Record<string, string> = {
   'what-if-season-3': 'https://www.hotstar.com/in/shows/what-if/1260066057',
   'captain-america-brave-new-world':
     'https://www.hotstar.com/in/movies/captain-america-brave-new-world/1271337438',
+  thunderbolts: 'https://www.hotstar.com/in/explore?search_query=Thunderbolts',
   'daredevil-born-again-season-1': 'https://www.hotstar.com/in/shows/daredevil-born-again/1271337449',
 
   // Phase 6

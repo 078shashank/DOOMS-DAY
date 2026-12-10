@@ -16,6 +16,7 @@ import type {
 } from '../../shared/types';
 import {
   adminApplyResync,
+  adminBulkDeleteTitles,
   adminChangeMatch,
   adminDeleteTitle,
   adminGetResyncDiff,
@@ -49,6 +50,9 @@ export function AdminTitlesView({
   const [typeFilter, setTypeFilter] = useState<'all' | 'movie' | 'series' | 'special'>('all');
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
+  const [selectedSlugs, setSelectedSlugs] = useState<Set<string>>(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [confirmBulkMode, setConfirmBulkMode] = useState<'selected' | 'all' | null>(null);
 
   // Edit / Re-sync / Change Match panel state
   const [editingDetail, setEditingDetail] = useState<TitleDetailResponse | null>(null);
@@ -183,6 +187,11 @@ export function AdminTitlesView({
       const res = await adminDeleteTitle(slug);
       onNotify(`Deleted ${res.deletedSlug} and re-sequenced ${res.resequencedCount} titles.`, 'success');
       setConfirmDeleteSlug(null);
+      setSelectedSlugs((prev) => {
+        const next = new Set(prev);
+        next.delete(slug);
+        return next;
+      });
       if (editingDetail?.slug === slug) setEditingDetail(null);
       onCatalogMutated?.();
       await loadCatalog();
@@ -190,6 +199,31 @@ export function AdminTitlesView({
       onNotify(err instanceof Error ? err.message : 'Failed to delete title', 'error');
     } finally {
       setBusySlug(null);
+    }
+  }
+
+  async function handleBulkDelete(deleteAll: boolean) {
+    setBulkDeleting(true);
+    try {
+      const slugsToDelete = deleteAll ? [] : Array.from(selectedSlugs);
+      const res = await adminBulkDeleteTitles({ deleteAll, slugs: slugsToDelete });
+      onNotify(
+        deleteAll
+          ? `Deleted all ${res.deletedCount} titles from the catalog.`
+          : `Deleted ${res.deletedCount} selected titles (${res.remainingCount} remaining).`,
+        'success'
+      );
+      setConfirmBulkMode(null);
+      setSelectedSlugs(new Set());
+      if (deleteAll || (editingDetail && slugsToDelete.includes(editingDetail.slug))) {
+        setEditingDetail(null);
+      }
+      onCatalogMutated?.();
+      await loadCatalog();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Bulk delete failed', 'error');
+    } finally {
+      setBulkDeleting(false);
     }
   }
 
@@ -323,6 +357,37 @@ export function AdminTitlesView({
           <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-primary-container/25 border border-primary/50 text-primary font-mono text-[11px] uppercase tracking-wider">
             {safeTitles.length} TITLES SEQUENCED (NO GAPS)
           </span>
+          {safeTitles.length > 0 &&
+            (confirmBulkMode === 'all' ? (
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={bulkDeleting}
+                  onClick={() => void handleBulkDelete(true)}
+                  className="min-h-[40px] px-3.5 py-2 rounded bg-error text-on-error font-label text-label-sm uppercase tracking-wider disabled:opacity-50"
+                >
+                  {bulkDeleting ? 'Deleting...' : `Confirm Delete All (${safeTitles.length})`}
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkDeleting}
+                  onClick={() => setConfirmBulkMode(null)}
+                  className="min-h-[40px] px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm uppercase"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={bulkDeleting}
+                onClick={() => setConfirmBulkMode('all')}
+                className="min-h-[40px] px-3.5 py-2 rounded bg-error-container/35 border border-error/60 text-error font-label text-label-sm uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-error-container/60 transition-colors disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete All
+              </button>
+            ))}
           <button
             type="button"
             onClick={onOpenAddTitle}
@@ -332,6 +397,57 @@ export function AdminTitlesView({
           </button>
         </div>
       </header>
+
+      {selectedSlugs.size > 0 && (
+        <div className="rounded-lg bg-error-container/25 border border-error/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs text-on-surface">
+            {selectedSlugs.size} title{selectedSlugs.size === 1 ? '' : 's'} selected
+          </span>
+          <div className="flex items-center gap-2">
+            {confirmBulkMode === 'selected' ? (
+              <>
+                <button
+                  type="button"
+                  disabled={bulkDeleting}
+                  onClick={() => void handleBulkDelete(false)}
+                  className="min-h-[34px] px-3 py-1 rounded bg-error text-on-error font-label text-[11px] uppercase tracking-wider disabled:opacity-50"
+                >
+                  {bulkDeleting ? 'Deleting...' : `Confirm Delete (${selectedSlugs.size})`}
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkDeleting}
+                  onClick={() => setConfirmBulkMode(null)}
+                  className="min-h-[34px] px-3 py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-[11px] uppercase"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={bulkDeleting}
+                onClick={() => setConfirmBulkMode('selected')}
+                className="min-h-[34px] px-3 py-1 rounded bg-error text-on-error font-label text-[11px] uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete Selected ({selectedSlugs.size})
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={bulkDeleting}
+              onClick={() => {
+                setSelectedSlugs(new Set());
+                setConfirmBulkMode(null);
+              }}
+              className="min-h-[34px] px-3 py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-[11px] uppercase"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Filter Pills + Search + Total Runtime Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -395,6 +511,25 @@ export function AdminTitlesView({
               <table className="w-full text-left border-collapse">
                 <thead className="sticky top-0 z-10 bg-surface-container-lowest/90 backdrop-blur-sm border-b border-outline-variant text-[11px] font-label uppercase tracking-wider text-outline">
                   <tr>
+                    <th className="py-3 pl-4 pr-2 w-10">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all visible titles"
+                        checked={
+                          visibleTitles.length > 0 &&
+                          visibleTitles.every((t) => selectedSlugs.has(t.slug))
+                        }
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedSlugs(new Set(visibleTitles.map((t) => t.slug)));
+                          } else {
+                            setSelectedSlugs(new Set());
+                            setConfirmBulkMode(null);
+                          }
+                        }}
+                        className="accent-primary cursor-pointer"
+                      />
+                    </th>
                     <th className="py-3 px-4 font-mono w-16">ORDER</th>
                     <th className="py-3 px-4">TITLE</th>
                     <th className="py-3 px-4">DATA SOURCE</th>
@@ -408,15 +543,35 @@ export function AdminTitlesView({
                     const realIdx = safeTitles.findIndex((t) => t.slug === item.slug);
                     const isTmdb = item.dataSource === 'tmdb' || Boolean(item.tmdbId);
                     const hasOtt = Boolean(item.ottUrl);
+                    const isSelected = selectedSlugs.has(item.slug);
                     return (
                       <tr
                         key={item.slug}
                         className={
                           editingDetail?.slug === item.slug
                             ? 'bg-primary/10'
-                            : 'hover:bg-surface-container/60 transition-colors'
+                            : isSelected
+                              ? 'bg-error-container/15'
+                              : 'hover:bg-surface-container/60 transition-colors'
                         }
                       >
+                        <td className="py-3.5 pl-4 pr-2">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${item.title}`}
+                            checked={isSelected}
+                            onChange={(e) => {
+                              setSelectedSlugs((prev) => {
+                                const next = new Set(prev);
+                                if (e.target.checked) next.add(item.slug);
+                                else next.delete(item.slug);
+                                return next;
+                              });
+                              setConfirmBulkMode(null);
+                            }}
+                            className="accent-primary cursor-pointer"
+                          />
+                        </td>
                         <td className="py-3.5 px-4 font-mono text-primary tabular-nums font-semibold">
                           #{String(item.order).padStart(2, '0')}
                         </td>

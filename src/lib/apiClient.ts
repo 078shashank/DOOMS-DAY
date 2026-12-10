@@ -332,6 +332,16 @@ export function adminDeleteTitle(
   });
 }
 
+export function adminBulkDeleteTitles(body: {
+  deleteAll?: boolean;
+  slugs?: string[];
+}): Promise<{ ok: boolean; deletedCount: number; resequencedCount: number; remainingCount: number }> {
+  return apiFetch('/api/admin/titles/bulk-delete', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
 export function adminGetResyncDiff(
   slug: string,
   seasonNumber?: number | null

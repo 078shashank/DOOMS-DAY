@@ -57,7 +57,7 @@ export function AdminDashboardView({
     try {
       const res = await adminSeed81();
       onNotify(
-        `Synced 56-title MCU catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.removed ?? 0} removed, ${res.total} total).`,
+        `Synced 18-title Doomsday catalog (${res.inserted} inserted, ${res.updated ?? 0} updated, ${res.removed ?? 0} removed, ${res.total} total).`,
         'success'
       );
       onCatalogMutated();
@@ -138,7 +138,7 @@ export function AdminDashboardView({
             onClick={() => void handleQuickSeed()}
             className="min-h-[38px] px-3.5 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm hover:bg-surface-bright disabled:opacity-50 transition-colors"
           >
-            {seeding ? 'Seeding...' : 'Seed 56 MCU Titles'}
+            {seeding ? 'Syncing...' : 'Sync 18 Doomsday Titles'}
           </button>
           <button
             type="button"
