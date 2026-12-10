@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { put } from '@vercel/blob';
 import type { Request, Response } from 'express';
 import type { ImageSlot } from '../shared/types.js';
 
@@ -181,6 +180,7 @@ export async function storeValidatedImage(params: {
   const fileName = `${crypto.randomUUID()}.${inspection.format}`;
 
   if (isBlobConfigured()) {
+    const { put } = await import('@vercel/blob');
     const blob = await put(`catalog/${params.slot}/${fileName}`, params.buffer, {
       access: 'public',
       contentType: inspection.mimeType,

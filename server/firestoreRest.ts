@@ -13,6 +13,12 @@ export interface FirebaseAppletConfig {
 }
 
 let cachedConfig: FirebaseAppletConfig | null = null;
+let bundledFallbackConfig: Partial<FirebaseAppletConfig> = {};
+
+export function setBundledFirebaseConfigFallback(cfg: Partial<FirebaseAppletConfig>): void {
+  bundledFallbackConfig = cfg || {};
+  cachedConfig = null;
+}
 
 function readBundledConfigFile(): Partial<FirebaseAppletConfig> {
   const candidates: string[] = [
@@ -38,7 +44,7 @@ function readBundledConfigFile(): Partial<FirebaseAppletConfig> {
       // Try next candidate
     }
   }
-  return {};
+  return bundledFallbackConfig;
 }
 
 function cleanEnv(val?: string): string {
@@ -47,7 +53,7 @@ function cleanEnv(val?: string): string {
 
 export function getFirebaseConfig(): FirebaseAppletConfig {
   if (cachedConfig) return cachedConfig;
-  const base = readBundledConfigFile();
+  const base = { ...bundledFallbackConfig, ...readBundledConfigFile() };
 
   const projectId =
     cleanEnv(process.env.VITE_FIREBASE_PROJECT_ID) ||
