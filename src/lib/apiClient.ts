@@ -27,6 +27,8 @@ export class ApiError extends Error {
   code?: string;
   issues?: unknown;
   manualFallbackAvailable?: boolean;
+  diagnosticLine?: string;
+  writeSummary?: string[];
 
   constructor(status: number, message: string, extra?: Record<string, unknown>) {
     super(message);
@@ -36,6 +38,11 @@ export class ApiError extends Error {
       this.code = typeof extra.code === 'string' ? extra.code : undefined;
       this.issues = extra.issues;
       this.manualFallbackAvailable = Boolean(extra.manualFallbackAvailable);
+      this.diagnosticLine =
+        typeof extra.diagnosticLine === 'string' ? extra.diagnosticLine : undefined;
+      this.writeSummary = Array.isArray(extra.writeSummary)
+        ? (extra.writeSummary as string[])
+        : undefined;
     }
   }
 }

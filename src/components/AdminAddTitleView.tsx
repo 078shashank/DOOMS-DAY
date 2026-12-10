@@ -84,6 +84,7 @@ export function AdminAddTitleView({ onNotify, onCreated }: AdminAddTitleViewProp
   const [postCreditNotes, setPostCreditNotes] = useState('');
   const [manualAnalysis, setManualAnalysis] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchTitles({ includeDrafts: true })
@@ -231,6 +232,7 @@ export function AdminAddTitleView({ onNotify, onCreated }: AdminAddTitleViewProp
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    setSubmitError(null);
     try {
       const hasUpload =
         images.posterSource === 'upload' ||
@@ -314,7 +316,11 @@ export function AdminAddTitleView({ onNotify, onCreated }: AdminAddTitleViewProp
       );
       onCreated();
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Failed to create title', 'error');
+      const msg = err instanceof Error ? err.message : 'Failed to create title';
+      const detail =
+        err instanceof ApiError && err.diagnosticLine ? `${msg} — ${err.diagnosticLine}` : msg;
+      setSubmitError(detail);
+      onNotify(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -868,6 +874,12 @@ export function AdminAddTitleView({ onNotify, onCreated }: AdminAddTitleViewProp
             })}
           </div>
         </div>
+
+        {submitError && (
+          <div className="p-3 text-xs text-error bg-error-container/20 border border-error/40 rounded font-mono break-all">
+            {submitError}
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-outline-variant">
           <button

@@ -26,6 +26,7 @@ import {
   buildCreateWrite,
   buildDeleteWrite,
   buildUpdateWrite,
+  FirestoreRestError,
   fsCommit,
   fsCommitChunked,
   fsGetDoc,
@@ -312,6 +313,16 @@ function sanitizeTitleTheme(raw: Partial<TitleRecord['theme']> | undefined): Tit
   };
 }
 
+function clampUtf8(raw: unknown, maxBytes: number): string {
+  const str = String(raw ?? '');
+  if (Buffer.byteLength(str, 'utf8') <= maxBytes) return str;
+  let out = str.slice(0, maxBytes);
+  while (out.length > 0 && Buffer.byteLength(out, 'utf8') > maxBytes) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+
 function buildTitleDocumentPayload(
   slug: string,
   order: number,
@@ -348,18 +359,18 @@ function buildTitleDocumentPayload(
     : [];
   const safeGenres = Array.isArray(input.genres)
     ? input.genres
-        .map((g) => String(g || '').trim().slice(0, 120))
+        .map((g) => clampUtf8(String(g || '').trim(), 120))
         .filter(Boolean)
         .slice(0, 12)
     : [];
   const safeManualOverrides = Array.isArray(input.manualOverrides)
     ? input.manualOverrides
-        .map((m) => String(m || '').trim().slice(0, 120))
+        .map((m) => clampUtf8(String(m || '').trim(), 120))
         .filter(Boolean)
         .slice(0, 30)
     : [];
-  const safeTitle = String(input.title || '').trim().slice(0, 200) || 'Untitled';
-  const safeOriginalTitle = (String(input.originalTitle || '').trim() || safeTitle).slice(0, 200);
+  const safeTitle = clampUtf8(String(input.title || '').trim(), 200) || 'Untitled';
+  const safeOriginalTitle = clampUtf8(String(input.originalTitle || '').trim() || safeTitle, 200);
   const safeConfidence =
     typeof input.matchConfidence === 'number' && Number.isFinite(input.matchConfidence)
       ? Math.max(0, Math.min(100, Math.round(input.matchConfidence)))
@@ -373,22 +384,22 @@ function buildTitleDocumentPayload(
     title: safeTitle,
     originalTitle: safeOriginalTitle,
     releaseYear: safeYear,
-    releaseDate: String(input.releaseDate || `${safeYear}-01-01`).trim().slice(0, 32),
-    saga: String(input.saga || 'Multiverse Saga').trim().slice(0, 100) || 'Multiverse Saga',
+    releaseDate: clampUtf8(String(input.releaseDate || `${safeYear}-01-01`).trim(), 32),
+    saga: clampUtf8(String(input.saga || 'Multiverse Saga').trim(), 100) || 'Multiverse Saga',
     type: input.type,
     mediaType: input.mediaType,
     visibility: input.visibility,
     runtimeMinutes: safeRuntime,
-    overview: String(input.overview || '').slice(0, 4000),
-    tagline: String(input.tagline || '').slice(0, 400),
+    overview: clampUtf8(input.overview || '', 4000),
+    tagline: clampUtf8(input.tagline || '', 400),
     genres: safeGenres,
-    status: String(input.status || 'Released').trim().slice(0, 64) || 'Released',
-    ageRating: String(input.ageRating || '').trim().slice(0, 32),
-    studio: String(input.studio || 'Marvel Studios').trim().slice(0, 200) || 'Marvel Studios',
-    ottUrl: String(input.ottUrl || '').trim().slice(0, 500),
-    trailerKey: String(input.trailerKey || '').trim().slice(0, 64),
-    postCreditNotes: String(input.postCreditNotes || '').slice(0, 2000),
-    manualAnalysis: String(input.manualAnalysis || '').slice(0, 6000),
+    status: clampUtf8(String(input.status || 'Released').trim(), 64) || 'Released',
+    ageRating: clampUtf8(String(input.ageRating || '').trim(), 32),
+    studio: clampUtf8(String(input.studio || 'Marvel Studios').trim(), 200) || 'Marvel Studios',
+    ottUrl: clampUtf8(String(input.ottUrl || '').trim(), 500),
+    trailerKey: clampUtf8(String(input.trailerKey || '').trim(), 64),
+    postCreditNotes: clampUtf8(input.postCreditNotes || '', 2000),
+    manualAnalysis: clampUtf8(input.manualAnalysis || '', 6000),
     images,
     theme,
     detailsSnapshot: { ...DEFAULT_SNAPSHOT, ...input.detailsSnapshot },
@@ -403,6 +414,61 @@ function buildTitleDocumentPayload(
     verificationStatus,
     matchConfidence: safeConfidence,
   };
+}
+
+function checkLocalTitleRulePredicates(
+  slug: string,
+  payload: Record<string, unknown>
+): string[] {
+  const failed: string[] = [];
+  if (typeof slug !== 'string' || slug.length < 1 || slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    failed.push(`slug(${JSON.stringify(slug)})`);
+  }
+  if (payload.slug !== slug) failed.push('slugMismatch');
+  if (!Number.isInteger(payload.order) || (payload.order as number) < 1 || (payload.order as number) > 10000) {
+    failed.push(`order(${String(payload.order)})`);
+  }
+  if (!Number.isInteger(payload.releaseYear) || (payload.releaseYear as number) < 1900 || (payload.releaseYear as number) > 2100) {
+    failed.push(`releaseYear(${String(payload.releaseYear)})`);
+  }
+  if (!Number.isInteger(payload.runtimeMinutes) || (payload.runtimeMinutes as number) < 0 || (payload.runtimeMinutes as number) > 100000) {
+    failed.push(`runtimeMinutes(${String(payload.runtimeMinutes)})`);
+  }
+  if (!['movie', 'series', 'one-shot', 'special'].includes(String(payload.type))) {
+    failed.push(`type(${String(payload.type)})`);
+  }
+  if (!['movie', 'tv'].includes(String(payload.mediaType))) {
+    failed.push(`mediaType(${String(payload.mediaType)})`);
+  }
+  if (!['public', 'draft'].includes(String(payload.visibility))) {
+    failed.push(`visibility(${String(payload.visibility)})`);
+  }
+  const strBounds: [string, number][] = [
+    ['title', 200],
+    ['originalTitle', 200],
+    ['releaseDate', 32],
+    ['saga', 100],
+    ['overview', 4000],
+    ['tagline', 400],
+    ['status', 64],
+    ['ageRating', 32],
+    ['studio', 200],
+    ['ottUrl', 500],
+    ['trailerKey', 64],
+    ['postCreditNotes', 2000],
+    ['manualAnalysis', 6000],
+  ];
+  for (const [k, max] of strBounds) {
+    const v = payload[k];
+    if (typeof v !== 'string' || Buffer.byteLength(v, 'utf8') > max) {
+      failed.push(`${k}(type=${typeof v},bytes=${typeof v === 'string' ? Buffer.byteLength(v, 'utf8') : -1})`);
+    }
+  }
+  const epRuntimes = payload.episodeRuntimes;
+  if (epRuntimes !== null && (!Array.isArray(epRuntimes) || epRuntimes.length > 100 || (epRuntimes.length > 0 && typeof epRuntimes[0] !== 'number'))) {
+    failed.push(`episodeRuntimes(${JSON.stringify(epRuntimes)})`);
+  }
+  return failed;
 }
 
 export async function createTitleAtomic(
@@ -438,6 +504,7 @@ export async function createTitleAtomic(
   writes.push(buildCreateWrite(`titles/${slug}`, payload, ['createdAt', 'updatedAt']));
 
   let resequencedCount = 0;
+  const resequencedSlugs: string[] = [];
   const existingBySlug = new Map(existingTitles.map((t) => [t.slug, t]));
   orderedSlugs.forEach((s, idx) => {
     if (s === slug) return;
@@ -446,6 +513,7 @@ export async function createTitleAtomic(
     if (prev && prev.order !== desiredOrder) {
       writes.push(buildUpdateWrite(`titles/${s}`, { order: desiredOrder }, ['updatedAt']));
       resequencedCount++;
+      resequencedSlugs.push(`${s}:${prev.order}->${desiredOrder}`);
     }
   });
 
@@ -460,7 +528,81 @@ export async function createTitleAtomic(
     })
   );
 
-  await fsCommit(writes, admin.idToken);
+  try {
+    await fsCommit(writes, admin.idToken);
+  } catch (err) {
+    if (err instanceof FirestoreRestError && err.status === 403) {
+      const [existingDoc, userDoc] = await Promise.all([
+        fsGetDoc<Record<string, unknown>>(`titles/${slug}`, admin.idToken).catch(() => null),
+        fsGetDoc<Record<string, unknown>>(`users/${admin.uid}`, admin.idToken).catch(() => null),
+      ]);
+      const failedLocalChecks = checkLocalTitleRulePredicates(slug, payload);
+      const diagnostic = {
+        slug,
+        newOrder,
+        existingTitlesCount: existingTitles.length,
+        resequencedCount,
+        resequencedSlugs: resequencedSlugs.slice(0, 10),
+        docAlreadyExists: Boolean(existingDoc),
+        adminRoleInDb: userDoc?.role ?? null,
+        failedLocalChecks,
+        scalarFields: {
+          type: payload.type,
+          mediaType: payload.mediaType,
+          visibility: payload.visibility,
+          releaseYear: payload.releaseYear,
+          releaseDate: payload.releaseDate,
+          runtimeMinutes: payload.runtimeMinutes,
+          tmdbId: payload.tmdbId,
+          seasonNumber: payload.seasonNumber,
+          episodeCount: payload.episodeCount,
+          episodeRuntimes: payload.episodeRuntimes,
+          genres: payload.genres,
+          status: payload.status,
+          ageRating: payload.ageRating,
+          studio: payload.studio,
+          trailerKey: payload.trailerKey,
+          dataSource: payload.dataSource,
+          syncedAt: payload.syncedAt,
+          verificationStatus: payload.verificationStatus,
+          matchConfidence: payload.matchConfidence,
+          images: payload.images,
+          theme: payload.theme,
+        },
+      };
+      const writeOps = writes.slice(0, 6).map((w) => {
+        if (w.delete) return `DEL:${w.delete.split('/documents/')[1] || w.delete}`;
+        if (w.update) {
+          const op = w.currentDocument?.exists === false ? 'CRT' : 'UPD';
+          return `${op}:${w.update.name.split('/documents/')[1] || w.update.name}`;
+        }
+        return 'W';
+      });
+      const diagnosticLine = [
+        `slug=${slug}`,
+        `order=${newOrder}`,
+        `exists=${Boolean(existingDoc)}`,
+        `role=${String(userDoc?.role ?? 'missing')}`,
+        `reseq=${resequencedCount}${resequencedSlugs.length ? `[${resequencedSlugs.slice(0, 4).join(',')}]` : ''}`,
+        `type=${String(payload.type)}/${String(payload.mediaType)}`,
+        `tmdb=${String(payload.tmdbId)}`,
+        `s=${String(payload.seasonNumber)}`,
+        `eps=${String(payload.episodeCount)}`,
+        `epRuntimes=${JSON.stringify(payload.episodeRuntimes)}`,
+        `writes=${writeOps.join(',')}`,
+        `failedChecks=${failedLocalChecks.length ? failedLocalChecks.join('|') : 'none'}`,
+      ].join(' ');
+      err.details = {
+        ...(typeof err.details === 'object' && err.details !== null
+          ? (err.details as Record<string, unknown>)
+          : {}),
+        diagnosticLine,
+        diagnostic,
+      };
+    }
+    throw err;
+  }
+
   markCatalogMutated();
 
   const created = await getTitleBySlug(slug, admin.idToken);

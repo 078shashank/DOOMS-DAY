@@ -41,17 +41,23 @@ export function createApiApp(): Express {
     }
 
     if (err instanceof FirestoreRestError) {
-      const writeSummary =
-        err.details && typeof err.details === 'object' && 'writeSummary' in err.details
-          ? (err.details as { writeSummary?: string[] }).writeSummary
+      const detailsObj =
+        err.details && typeof err.details === 'object'
+          ? (err.details as Record<string, unknown>)
           : undefined;
+      const writeSummary = Array.isArray(detailsObj?.writeSummary)
+        ? (detailsObj.writeSummary as string[])
+        : undefined;
+      const diagnosticLine =
+        typeof detailsObj?.diagnosticLine === 'string' ? detailsObj.diagnosticLine : undefined;
+      const diagnostic = detailsObj?.diagnostic;
       console.error(
         '[Firestore Error]',
         req.method,
         req.originalUrl,
         err.status,
         err.message,
-        writeSummary ? JSON.stringify(writeSummary) : ''
+        diagnosticLine || (writeSummary ? JSON.stringify(writeSummary) : '')
       );
       const status =
         err.status === 403
@@ -65,7 +71,9 @@ export function createApiApp(): Express {
         error: err.message,
         code: err.status === 403 ? 'FIRESTORE_PERMISSION_DENIED' : 'FIRESTORE_ERROR',
         firestoreStatus: err.status,
+        ...(req.user?.isAdmin && diagnosticLine ? { diagnosticLine } : {}),
         ...(req.user?.isAdmin && writeSummary ? { writeSummary } : {}),
+        ...(req.user?.isAdmin && diagnostic ? { diagnostic } : {}),
       });
     }
 
