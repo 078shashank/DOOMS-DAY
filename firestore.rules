@@ -34,10 +34,10 @@ service cloud.firestore {
     }
 
     function isAdmin() {
+      let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
       return isVerified()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && 'role' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+        && exists(userPath)
+        && get(userPath).data.get('role', '') == 'admin';
     }
 
     function isStringBounded(val, maxLen) {
@@ -56,11 +56,10 @@ service cloud.firestore {
 
     function isValidImagesMap(img) {
       return img is map
-        && img.keys().hasAll(['posterPath', 'backdropPath', 'logoPath', 'streakBackdrops', 'posterSource', 'backdropSource', 'logoSource'])
         && img.keys().hasOnly(['posterPath', 'backdropPath', 'logoPath', 'streakBackdrops', 'posterSource', 'backdropSource', 'logoSource'])
-        && isStringBounded(img.posterPath, 500)
-        && isStringBounded(img.backdropPath, 500)
-        && isStringBounded(img.logoPath, 500)
+        && img.posterPath is string && img.posterPath.size() <= 500
+        && img.backdropPath is string && img.backdropPath.size() <= 500
+        && img.logoPath is string && img.logoPath.size() <= 500
         && img.streakBackdrops is list && img.streakBackdrops.size() <= 12
         && (img.streakBackdrops.size() == 0 || (img.streakBackdrops[0] is string && img.streakBackdrops[0].size() <= 500))
         && img.posterSource in ['tmdb', 'upload', 'none']
@@ -70,24 +69,15 @@ service cloud.firestore {
 
     function isValidThemeMap(theme) {
       return theme is map
-        && theme.keys().hasAll(['primaryAccent', 'secondaryAccent', 'particleStyle', 'emblem'])
         && theme.keys().hasOnly(['primaryAccent', 'secondaryAccent', 'particleStyle', 'emblem'])
-        && isStringBounded(theme.primaryAccent, 32)
-        && isStringBounded(theme.secondaryAccent, 32)
-        && isStringBounded(theme.particleStyle, 64)
-        && isStringBounded(theme.emblem, 64);
+        && theme.primaryAccent is string && theme.primaryAccent.size() <= 32
+        && theme.secondaryAccent is string && theme.secondaryAccent.size() <= 32
+        && theme.particleStyle is string && theme.particleStyle.size() <= 64
+        && theme.emblem is string && theme.emblem.size() <= 64;
     }
 
     function isValidTitle(data) {
-      return data.keys().hasAll([
-        'slug', 'order', 'title', 'originalTitle', 'releaseYear', 'releaseDate',
-        'saga', 'type', 'mediaType', 'visibility', 'runtimeMinutes', 'overview',
-        'tagline', 'genres', 'status', 'ageRating', 'studio', 'ottUrl',
-        'trailerKey', 'postCreditNotes', 'manualAnalysis', 'images', 'theme',
-        'detailsSnapshot', 'dataSource', 'locked', 'manualOverrides',
-        'verificationStatus', 'matchConfidence', 'createdAt', 'updatedAt'
-      ])
-      && data.keys().hasOnly([
+      return data.keys().hasOnly([
         'slug', 'order', 'title', 'originalTitle', 'releaseYear', 'releaseDate',
         'saga', 'type', 'mediaType', 'visibility', 'runtimeMinutes', 'overview',
         'tagline', 'genres', 'status', 'ageRating', 'studio', 'ottUrl',
@@ -96,27 +86,27 @@ service cloud.firestore {
         'dataSource', 'syncedAt', 'locked', 'manualOverrides',
         'verificationStatus', 'matchConfidence', 'createdAt', 'updatedAt'
       ])
-      && isValidSlug(data.slug)
+      && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120
       && data.order is int && data.order >= 1 && data.order <= 10000
-      && isStringBounded(data.title, 200) && data.title.size() >= 1
-      && isStringBounded(data.originalTitle, 200)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.originalTitle is string && data.originalTitle.size() <= 200
       && data.releaseYear is int && data.releaseYear >= 1900 && data.releaseYear <= 2100
-      && isStringBounded(data.releaseDate, 32)
-      && isStringBounded(data.saga, 100)
+      && data.releaseDate is string && data.releaseDate.size() <= 32
+      && data.saga is string && data.saga.size() <= 100
       && data.type in ['movie', 'series', 'one-shot', 'special']
       && data.mediaType in ['movie', 'tv']
       && data.visibility in ['public', 'draft']
       && data.runtimeMinutes is int && data.runtimeMinutes >= 0 && data.runtimeMinutes <= 100000
-      && isStringBounded(data.overview, 4000)
-      && isStringBounded(data.tagline, 400)
+      && data.overview is string && data.overview.size() <= 4000
+      && data.tagline is string && data.tagline.size() <= 400
       && isBoundedStringList(data.genres, 12)
-      && isStringBounded(data.status, 64)
-      && isStringBounded(data.ageRating, 32)
-      && isStringBounded(data.studio, 200)
-      && isStringBounded(data.ottUrl, 500)
-      && isStringBounded(data.trailerKey, 64)
-      && isStringBounded(data.postCreditNotes, 2000)
-      && isStringBounded(data.manualAnalysis, 6000)
+      && data.status is string && data.status.size() <= 64
+      && data.ageRating is string && data.ageRating.size() <= 32
+      && data.studio is string && data.studio.size() <= 200
+      && data.ottUrl is string && data.ottUrl.size() <= 500
+      && data.trailerKey is string && data.trailerKey.size() <= 64
+      && data.postCreditNotes is string && data.postCreditNotes.size() <= 2000
+      && data.manualAnalysis is string && data.manualAnalysis.size() <= 6000
       && isValidImagesMap(data.images)
       && isValidThemeMap(data.theme)
       && data.detailsSnapshot is map
@@ -132,6 +122,28 @@ service cloud.firestore {
       && data.matchConfidence is number && data.matchConfidence >= 0 && data.matchConfidence <= 100
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
+    }
+
+    function canCreateTitle(titleId, data) {
+      return isAdmin()
+        && isValidSlug(titleId)
+        && data.slug == titleId
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && isValidTitle(data);
+    }
+
+    function canUpdateTitle(titleId, data, prev) {
+      return isAdmin()
+        && isValidSlug(titleId)
+        && data.slug == prev.slug
+        && data.createdAt == prev.createdAt
+        && data.updatedAt == request.time
+        && (
+          (data.diff(prev).affectedKeys().hasOnly(['order', 'updatedAt'])
+            && data.order is int && data.order >= 1 && data.order <= 10000)
+          || isValidTitle(data)
+        );
     }
 
 
@@ -168,6 +180,8 @@ service cloud.firestore {
       ])
       && data.keys().hasOnly([
         'userId', 'dailyMinutesBudget', 'startDate', 'preferredDays',
+        'ticketDate', 'ticketTime', 'timezone', 'bufferHours',
+        'weekdayBudgetHours', 'weekendBudgetHours', 'theaterName',
         'scheduleItems', 'totalRemainingMinutes', 'estimatedFinishDate',
         'catalogVersion', 'lastReplannedAt', 'createdAt', 'updatedAt'
       ])
@@ -175,6 +189,13 @@ service cloud.firestore {
       && data.dailyMinutesBudget is int && data.dailyMinutesBudget >= 15 && data.dailyMinutesBudget <= 720
       && isStringBounded(data.startDate, 32)
       && isBoundedIntList(data.preferredDays, 7)
+      && (!('ticketDate' in data) || isStringBounded(data.ticketDate, 16))
+      && (!('ticketTime' in data) || isStringBounded(data.ticketTime, 16))
+      && (!('timezone' in data) || isStringBounded(data.timezone, 64))
+      && (!('bufferHours' in data) || (data.bufferHours is int && data.bufferHours >= 0 && data.bufferHours <= 48))
+      && (!('weekdayBudgetHours' in data) || (data.weekdayBudgetHours is int && data.weekdayBudgetHours >= 1 && data.weekdayBudgetHours <= 12))
+      && (!('weekendBudgetHours' in data) || (data.weekendBudgetHours is int && data.weekendBudgetHours >= 1 && data.weekendBudgetHours <= 16))
+      && (!('theaterName' in data) || isStringBounded(data.theaterName, 120))
       && data.scheduleItems is list && data.scheduleItems.size() <= 250
       && (data.scheduleItems.size() == 0 || data.scheduleItems[0] is map)
       && data.totalRemainingMinutes is int && data.totalRemainingMinutes >= 0 && data.totalRemainingMinutes <= 500000
@@ -186,18 +207,17 @@ service cloud.firestore {
     }
 
     function isValidAuditLog(data) {
-      return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetId', 'summary', 'diffSummary', 'createdAt'])
-        && data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetId', 'summary', 'diffSummary', 'createdAt'])
+      return data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetId', 'summary', 'diffSummary', 'createdAt'])
         && isValidId(data.actorUid)
-        && isStringBounded(data.actorEmail, 254)
+        && data.actorEmail is string && data.actorEmail.size() <= 254
         && data.action in [
           'create_title', 'update_title', 'delete_title', 'reorder_titles',
           'resync_title', 'seed_catalog', 'bulk_sync', 'resolve_verification',
           'replan_all', 'upload_image'
         ]
-        && isStringBounded(data.targetId, 160)
-        && isStringBounded(data.summary, 1000)
-        && isStringBounded(data.diffSummary, 4000)
+        && data.targetId is string && data.targetId.size() <= 160
+        && data.summary is string && data.summary.size() <= 1000
+        && data.diffSummary is string && data.diffSummary.size() <= 4000
         && data.createdAt is timestamp;
     }
 
@@ -230,21 +250,9 @@ service cloud.firestore {
     match /titles/{titleId} {
       allow get: if isValidId(titleId) && (resource == null || existing().visibility == 'public' || isAdmin());
       allow list: if resource.data.visibility == 'public' || isAdmin();
-      allow create: if isVerified()
-        && isValidSlug(titleId)
-        && isValidTitle(incoming())
-        && incoming().slug == titleId
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && isAdmin();
-      allow update: if isVerified()
-        && isValidSlug(titleId)
-        && isValidTitle(incoming())
-        && incoming().slug == existing().slug
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && isAdmin();
-      allow delete: if isVerified() && isValidSlug(titleId) && isAdmin();
+      allow create: if canCreateTitle(titleId, incoming());
+      allow update: if canUpdateTitle(titleId, incoming(), existing());
+      allow delete: if isAdmin() && isValidSlug(titleId);
     }
 
     // Admin records are read-only from the app; grant/revoke admin access strictly in the production Firestore database.
@@ -335,8 +343,10 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && (
             (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly([
-              'dailyMinutesBudget', 'startDate', 'preferredDays', 'scheduleItems',
-              'totalRemainingMinutes', 'estimatedFinishDate', 'catalogVersion',
+              'dailyMinutesBudget', 'startDate', 'preferredDays',
+              'ticketDate', 'ticketTime', 'timezone', 'bufferHours',
+              'weekdayBudgetHours', 'weekendBudgetHours', 'theaterName',
+              'scheduleItems', 'totalRemainingMinutes', 'estimatedFinishDate', 'catalogVersion',
               'lastReplannedAt', 'updatedAt'
             ])) ||
             (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -348,15 +358,18 @@ service cloud.firestore {
       }
     }
 
-    match /audit_logs/{logId} {
-      allow get: if isVerified() && isValidId(logId) && isAdmin();
-      allow list: if isAdmin();
-      allow create: if isVerified()
+    function canCreateAuditLog(logId, data) {
+      return isAdmin()
         && isValidId(logId)
-        && isValidAuditLog(incoming())
-        && incoming().actorUid == request.auth.uid
-        && incoming().createdAt == request.time
-        && isAdmin();
+        && data.actorUid == request.auth.uid
+        && data.createdAt == request.time
+        && isValidAuditLog(data);
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if canCreateAuditLog(logId, incoming());
       allow update, delete: if false;
     }
 

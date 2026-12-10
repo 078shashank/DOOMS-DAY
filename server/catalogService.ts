@@ -276,13 +276,23 @@ function deriveDataSource(
   return 'tmdb';
 }
 
+function clampUtf8(raw: unknown, maxBytes: number): string {
+  const str = String(raw ?? '');
+  if (Buffer.byteLength(str, 'utf8') <= maxBytes) return str;
+  let out = str.slice(0, maxBytes);
+  while (out.length > 0 && Buffer.byteLength(out, 'utf8') > maxBytes) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+
 function sanitizeTitleImages(raw: Partial<TitleImages> | undefined): TitleImages {
-  const posterPath = String(raw?.posterPath || '').trim().slice(0, 500);
-  const backdropPath = String(raw?.backdropPath || '').trim().slice(0, 500);
-  const logoPath = String(raw?.logoPath || '').trim().slice(0, 500);
+  const posterPath = clampUtf8(String(raw?.posterPath || '').trim(), 500);
+  const backdropPath = clampUtf8(String(raw?.backdropPath || '').trim(), 500);
+  const logoPath = clampUtf8(String(raw?.logoPath || '').trim(), 500);
   const streakBackdrops = Array.isArray(raw?.streakBackdrops)
     ? raw.streakBackdrops
-        .map((p) => String(p || '').trim().slice(0, 500))
+        .map((p) => clampUtf8(String(p || '').trim(), 500))
         .filter(Boolean)
         .slice(0, 12)
     : [];
@@ -306,21 +316,11 @@ function sanitizeTitleImages(raw: Partial<TitleImages> | undefined): TitleImages
 
 function sanitizeTitleTheme(raw: Partial<TitleRecord['theme']> | undefined): TitleRecord['theme'] {
   return {
-    primaryAccent: String(raw?.primaryAccent || '#C8102E').trim().slice(0, 32) || '#C8102E',
-    secondaryAccent: String(raw?.secondaryAccent || '#D4AF37').trim().slice(0, 32) || '#D4AF37',
-    particleStyle: String(raw?.particleStyle || 'embers').trim().slice(0, 64) || 'embers',
-    emblem: String(raw?.emblem || 'shield').trim().slice(0, 64) || 'shield',
+    primaryAccent: clampUtf8(String(raw?.primaryAccent || '#C8102E').trim(), 32) || '#C8102E',
+    secondaryAccent: clampUtf8(String(raw?.secondaryAccent || '#D4AF37').trim(), 32) || '#D4AF37',
+    particleStyle: clampUtf8(String(raw?.particleStyle || 'embers').trim(), 64) || 'embers',
+    emblem: clampUtf8(String(raw?.emblem || 'shield').trim(), 64) || 'shield',
   };
-}
-
-function clampUtf8(raw: unknown, maxBytes: number): string {
-  const str = String(raw ?? '');
-  if (Buffer.byteLength(str, 'utf8') <= maxBytes) return str;
-  let out = str.slice(0, maxBytes);
-  while (out.length > 0 && Buffer.byteLength(out, 'utf8') > maxBytes) {
-    out = out.slice(0, -1);
-  }
-  return out;
 }
 
 function buildTitleDocumentPayload(
@@ -416,11 +416,24 @@ function buildTitleDocumentPayload(
   };
 }
 
+const TITLE_ALLOWED_KEYS = new Set([
+  'slug', 'order', 'title', 'originalTitle', 'releaseYear', 'releaseDate',
+  'saga', 'type', 'mediaType', 'visibility', 'runtimeMinutes', 'overview',
+  'tagline', 'genres', 'status', 'ageRating', 'studio', 'ottUrl',
+  'trailerKey', 'postCreditNotes', 'manualAnalysis', 'images', 'theme',
+  'detailsSnapshot', 'tmdbId', 'seasonNumber', 'episodeCount', 'episodeRuntimes',
+  'dataSource', 'syncedAt', 'locked', 'manualOverrides',
+  'verificationStatus', 'matchConfidence',
+]);
+
 function checkLocalTitleRulePredicates(
   slug: string,
   payload: Record<string, unknown>
 ): string[] {
   const failed: string[] = [];
+  for (const k of Object.keys(payload)) {
+    if (!TITLE_ALLOWED_KEYS.has(k)) failed.push(`extraKey(${k})`);
+  }
   if (typeof slug !== 'string' || slug.length < 1 || slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     failed.push(`slug(${JSON.stringify(slug)})`);
   }
@@ -443,6 +456,9 @@ function checkLocalTitleRulePredicates(
   if (!['public', 'draft'].includes(String(payload.visibility))) {
     failed.push(`visibility(${String(payload.visibility)})`);
   }
+  if (typeof payload.title !== 'string' || Buffer.byteLength(payload.title, 'utf8') < 1) {
+    failed.push('titleEmpty');
+  }
   const strBounds: [string, number][] = [
     ['title', 200],
     ['originalTitle', 200],
@@ -464,11 +480,67 @@ function checkLocalTitleRulePredicates(
       failed.push(`${k}(type=${typeof v},bytes=${typeof v === 'string' ? Buffer.byteLength(v, 'utf8') : -1})`);
     }
   }
+  const genres = payload.genres;
+  if (!Array.isArray(genres) || genres.length > 12 || (genres.length > 0 && (typeof genres[0] !== 'string' || Buffer.byteLength(genres[0], 'utf8') > 120))) {
+    failed.push(`genres(${JSON.stringify(genres)})`);
+  }
+  const images = payload.images as Record<string, unknown> | undefined;
+  if (!images || typeof images !== 'object') {
+    failed.push('imagesMissing');
+  } else {
+    const validSrc = ['tmdb', 'upload', 'none'];
+    for (const k of ['posterPath', 'backdropPath', 'logoPath']) {
+      if (typeof images[k] !== 'string' || Buffer.byteLength(images[k] as string, 'utf8') > 500) {
+        failed.push(`images.${k}`);
+      }
+    }
+    for (const k of ['posterSource', 'backdropSource', 'logoSource']) {
+      if (!validSrc.includes(String(images[k]))) failed.push(`images.${k}(${String(images[k])})`);
+    }
+    const sb = images.streakBackdrops;
+    if (!Array.isArray(sb) || sb.length > 12 || (sb.length > 0 && (typeof sb[0] !== 'string' || Buffer.byteLength(sb[0], 'utf8') > 500))) {
+      failed.push('images.streakBackdrops');
+    }
+  }
+  const theme = payload.theme as Record<string, unknown> | undefined;
+  if (!theme || typeof theme !== 'object') {
+    failed.push('themeMissing');
+  } else {
+    for (const [k, max] of [['primaryAccent', 32], ['secondaryAccent', 32], ['particleStyle', 64], ['emblem', 64]] as const) {
+      if (typeof theme[k] !== 'string' || Buffer.byteLength(theme[k] as string, 'utf8') > max) {
+        failed.push(`theme.${k}`);
+      }
+    }
+  }
+  if (!payload.detailsSnapshot || typeof payload.detailsSnapshot !== 'object' || Array.isArray(payload.detailsSnapshot)) {
+    failed.push('detailsSnapshot');
+  }
   const epRuntimes = payload.episodeRuntimes;
   if (epRuntimes !== null && (!Array.isArray(epRuntimes) || epRuntimes.length > 100 || (epRuntimes.length > 0 && typeof epRuntimes[0] !== 'number'))) {
     failed.push(`episodeRuntimes(${JSON.stringify(epRuntimes)})`);
   }
+  if (!['tmdb', 'manual', 'mixed'].includes(String(payload.dataSource))) failed.push(`dataSource(${String(payload.dataSource)})`);
+  if (payload.syncedAt !== null && (typeof payload.syncedAt !== 'string' || Buffer.byteLength(payload.syncedAt, 'utf8') > 64)) failed.push('syncedAt');
+  if (typeof payload.locked !== 'boolean') failed.push('locked');
+  if (!['verified', 'needs_review', 'unmatched'].includes(String(payload.verificationStatus))) failed.push('verificationStatus');
+  if (typeof payload.matchConfidence !== 'number' || payload.matchConfidence < 0 || payload.matchConfidence > 100) failed.push('matchConfidence');
   return failed;
+}
+
+const SAFE_TITLE_BATCH_SIZE = 8;
+
+async function commitTitleWritesSafely(
+  writes: FsWrite[],
+  idToken: string,
+  batchSize = SAFE_TITLE_BATCH_SIZE
+): Promise<void> {
+  if (writes.length <= batchSize) {
+    await fsCommit(writes, idToken);
+    return;
+  }
+  for (let i = 0; i < writes.length; i += batchSize) {
+    await fsCommit(writes.slice(i, i + batchSize), idToken);
+  }
 }
 
 export async function createTitleAtomic(
@@ -498,38 +570,43 @@ export async function createTitleAtomic(
   const orderedSlugs = existingTitles.map((t) => t.slug);
   orderedSlugs.splice(insertIndex, 0, slug);
 
-  const writes: FsWrite[] = [];
   const newOrder = insertIndex + 1;
   const payload = buildTitleDocumentPayload(slug, newOrder, input);
-  writes.push(buildCreateWrite(`titles/${slug}`, payload, ['createdAt', 'updatedAt']));
+  const createWrite = buildCreateWrite(`titles/${slug}`, payload, ['createdAt', 'updatedAt']);
 
   let resequencedCount = 0;
   const resequencedSlugs: string[] = [];
+  const resequenceWrites: FsWrite[] = [];
   const existingBySlug = new Map(existingTitles.map((t) => [t.slug, t]));
   orderedSlugs.forEach((s, idx) => {
     if (s === slug) return;
     const desiredOrder = idx + 1;
     const prev = existingBySlug.get(s);
     if (prev && prev.order !== desiredOrder) {
-      writes.push(buildUpdateWrite(`titles/${s}`, { order: desiredOrder }, ['updatedAt']));
+      resequenceWrites.push(buildUpdateWrite(`titles/${s}`, { order: desiredOrder }, ['updatedAt']));
       resequencedCount++;
       resequencedSlugs.push(`${s}:${prev.order}->${desiredOrder}`);
     }
   });
 
-  writes.push(
-    createAuditLogWrite({
-      actorUid: admin.uid,
-      actorEmail: admin.email,
-      action: 'create_title',
-      targetId: slug,
-      summary: `Created "${input.title}" at order #${newOrder} (${payload.dataSource})`,
-      diffSummary: JSON.stringify({ order: newOrder, dataSource: payload.dataSource, tmdbId: payload.tmdbId, resequencedCount }),
-    })
-  );
+  const auditWrite = createAuditLogWrite({
+    actorUid: admin.uid,
+    actorEmail: admin.email,
+    action: 'create_title',
+    targetId: slug,
+    summary: `Created "${input.title}" at order #${newOrder} (${payload.dataSource})`,
+    diffSummary: JSON.stringify({ order: newOrder, dataSource: payload.dataSource, tmdbId: payload.tmdbId, resequencedCount }),
+  });
+
+  const writes: FsWrite[] = [createWrite, ...resequenceWrites, auditWrite];
 
   try {
-    await fsCommit(writes, admin.idToken);
+    if (writes.length <= SAFE_TITLE_BATCH_SIZE) {
+      await fsCommit(writes, admin.idToken);
+    } else {
+      await fsCommit([createWrite, auditWrite], admin.idToken);
+      await commitTitleWritesSafely(resequenceWrites, admin.idToken);
+    }
   } catch (err) {
     if (err instanceof FirestoreRestError && err.status === 403) {
       const [existingDoc, userDoc] = await Promise.all([
@@ -795,7 +872,7 @@ export async function reorderTitlesAtomic(
     })
   );
 
-  await fsCommit(writes, admin.idToken);
+  await commitTitleWritesSafely(writes, admin.idToken);
   markCatalogMutated();
   return { updatedCount: writes.length - 1, totalCount: finalSequence.length };
 }
@@ -833,7 +910,7 @@ export async function deleteTitleAtomic(
     })
   );
 
-  await fsCommit(writes, admin.idToken);
+  await commitTitleWritesSafely(writes, admin.idToken);
   markCatalogMutated();
   return { deletedSlug: slug, resequencedCount };
 }
@@ -888,7 +965,7 @@ export async function bulkDeleteTitlesAtomic(
     })
   );
 
-  await fsCommitChunked(writes, admin.idToken);
+  await commitTitleWritesSafely(writes, admin.idToken);
   markCatalogMutated();
   return {
     deletedCount: deleteSet.size,
@@ -1312,7 +1389,7 @@ export async function seedCatalog81(
         }),
       })
     );
-    await fsCommitChunked(writes, admin.idToken);
+    await commitTitleWritesSafely(writes, admin.idToken, 3);
     markCatalogMutated();
   }
 
@@ -1560,6 +1637,12 @@ export async function replanAllUsers(
         dailyMinutesBudget: dailyBudget,
         startDate,
         preferredDays,
+        ticketDate: existingPlan?.ticketDate,
+        ticketTime: existingPlan?.ticketTime,
+        timezone: existingPlan?.timezone,
+        bufferHours: existingPlan?.bufferHours,
+        weekdayBudgetHours: existingPlan?.weekdayBudgetHours,
+        weekendBudgetHours: existingPlan?.weekendBudgetHours,
       });
 
       const writes: FsWrite[] = [];

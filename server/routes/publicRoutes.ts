@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import type { AuthMeResponse, BattlePlanRecord, StreakEntry, UserProgress } from '../../shared/types.js';
 import { resolveMediaUrl } from '../../shared/types.js';
+import {
+  computeTicketAwareStreak,
+  normalizeTicketConfig,
+  type TicketScheduleConfig,
+} from '../../shared/ticketSchedule.js';
 import { BattlePlanSettingsSchema, ProgressUpdateSchema, SLUG_REGEX } from '../../shared/validation.js';
 import { createRateLimiter, optionalAuth, requireAuth } from '../auth.js';
 import { computeBattlePlanSchedule } from '../battlePlan.js';
@@ -148,9 +153,63 @@ publicRouter.get('/titles/:slug', optionalAuth, async (req, res, next) => {
   }
 });
 
+function parseQueryNum(val: unknown): number | undefined {
+  if (typeof val !== 'string' || !val.trim()) return undefined;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function resolveTicketConfigForRequest(
+  query: Record<string, unknown>,
+  savedPlan: BattlePlanRecord | null
+): { config: TicketScheduleConfig; theaterName: string; hasSavedTicket: boolean } {
+  const hasSavedTicket = Boolean(savedPlan?.ticketDate);
+  const qDate = typeof query.ticketDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(query.ticketDate)
+    ? query.ticketDate
+    : undefined;
+  const qTime = typeof query.ticketTime === 'string' && /^\d{2}:\d{2}$/.test(query.ticketTime)
+    ? query.ticketTime
+    : undefined;
+  const qTz = typeof query.timezone === 'string' && query.timezone.trim().length > 0 && query.timezone.length <= 64
+    ? query.timezone.trim()
+    : undefined;
+  const qBuffer = parseQueryNum(query.bufferHours);
+  const qWeekday = parseQueryNum(query.weekdayBudgetHours);
+  const qWeekend = parseQueryNum(query.weekendBudgetHours);
+
+  // Saved Firestore plan takes priority for authenticated users; query params serve guest mode or pre-save users
+  const config = normalizeTicketConfig({
+    ticketDate: hasSavedTicket ? savedPlan?.ticketDate : (qDate ?? savedPlan?.ticketDate),
+    ticketTime: hasSavedTicket ? savedPlan?.ticketTime : (qTime ?? savedPlan?.ticketTime),
+    timezone: hasSavedTicket ? savedPlan?.timezone : (qTz ?? savedPlan?.timezone),
+    bufferHours:
+      hasSavedTicket && typeof savedPlan?.bufferHours === 'number'
+        ? savedPlan.bufferHours
+        : (qBuffer ?? savedPlan?.bufferHours),
+    weekdayBudgetHours:
+      hasSavedTicket && typeof savedPlan?.weekdayBudgetHours === 'number'
+        ? savedPlan.weekdayBudgetHours
+        : (qWeekday ?? savedPlan?.weekdayBudgetHours),
+    weekendBudgetHours:
+      hasSavedTicket && typeof savedPlan?.weekendBudgetHours === 'number'
+        ? savedPlan.weekendBudgetHours
+        : (qWeekend ?? savedPlan?.weekendBudgetHours),
+    preferredDays: savedPlan?.preferredDays,
+    dailyMinutesBudget: savedPlan?.dailyMinutesBudget,
+  });
+
+  const theaterName =
+    (hasSavedTicket && savedPlan?.theaterName) ||
+    (typeof query.theaterName === 'string' ? query.theaterName.slice(0, 120) : '') ||
+    savedPlan?.theaterName ||
+    'AMC Lincoln Square IMAX';
+
+  return { config, theaterName, hasSavedTicket };
+}
+
 /**
  * GET /api/streak
- * Returns Streak page rotation backdrops & DB title themes directly from Firestore.
+ * Returns Streak page rotation backdrops, DB title themes, and ticket-adjusted streak metrics.
  */
 publicRouter.get('/streak', optionalAuth, async (req, res, next) => {
   try {
@@ -158,6 +217,19 @@ publicRouter.get('/streak', optionalAuth, async (req, res, next) => {
     const progressMap = req.user
       ? await listUserProgress(req.user.uid, req.user.idToken)
       : new Map<string, UserProgress>();
+
+    let savedPlan: BattlePlanRecord | null = null;
+    if (req.user) {
+      savedPlan = await fsGetDoc<BattlePlanRecord>(
+        `users/${req.user.uid}/battle_plans/default`,
+        req.user.idToken
+      );
+    }
+
+    const { config: ticketConfig, theaterName } = resolveTicketConfigForRequest(
+      req.query as Record<string, unknown>,
+      savedPlan
+    );
 
     const entries: StreakEntry[] = titles.map((t) => {
       const rotationRaw =
@@ -192,47 +264,39 @@ publicRouter.get('/streak', optionalAuth, async (req, res, next) => {
     const watchingEntry = entries.find((e) => e.progressStatus === 'watching');
     const nextUp = watchingEntry || entries.find((e) => e.progressStatus !== 'watched') || entries[0] || null;
 
-    // Derive streak day metrics from watched progress updatedAt dates
-    const watchedDaysSet = new Set<string>();
-    const todayKey = new Date().toISOString().slice(0, 10);
-    let watchedTodayCount = 0;
-    for (const prog of progressMap.values()) {
-      if (prog.status === 'watched' && prog.updatedAt) {
-        const day = prog.updatedAt.slice(0, 10);
-        watchedDaysSet.add(day);
-        if (day === todayKey) watchedTodayCount += 1;
-      }
-    }
-    const sortedDays = Array.from(watchedDaysSet).sort();
-    let longestStreak = 0;
-    let run = 0;
-    for (let i = 0; i < sortedDays.length; i++) {
-      if (i === 0) {
-        run = 1;
-      } else {
-        const prev = new Date(`${sortedDays[i - 1]}T00:00:00Z`).getTime();
-        const curr = new Date(`${sortedDays[i]}T00:00:00Z`).getTime();
-        run = curr - prev === 86_400_000 ? run + 1 : 1;
-      }
-      if (run > longestStreak) longestStreak = run;
-    }
-
-    let currentStreak = 0;
-    const cursor = new Date(`${todayKey}T00:00:00Z`);
-    if (!watchedDaysSet.has(todayKey)) {
-      cursor.setUTCDate(cursor.getUTCDate() - 1);
-    }
-    while (watchedDaysSet.has(cursor.toISOString().slice(0, 10))) {
-      currentStreak += 1;
-      cursor.setUTCDate(cursor.getUTCDate() - 1);
-    }
+    const streak = computeTicketAwareStreak({
+      titles,
+      progressBySlug: progressMap,
+      config: ticketConfig,
+    });
 
     res.json({
       watchedCount,
       totalCount: entries.length,
-      currentStreak,
-      longestStreak,
-      watchedTodayCount,
+      currentStreak: streak.currentStreak,
+      longestStreak: streak.longestStreak,
+      watchedTodayCount: streak.watchedTodayCount,
+      watchedTodayMinutes: streak.watchedTodayMinutes,
+      todayTargetCount: streak.todayTargetCount,
+      todayTargetMinutes: streak.todayTargetMinutes,
+      todayRemainingCount: streak.todayRemainingCount,
+      todayGoalDone: streak.todayGoalDone,
+      todaySlateSlugs: streak.todaySlateSlugs,
+      requiredStreakDays: streak.requiredStreakDays,
+      daysUntilTicket: streak.daysUntilTicket,
+      hoursUntilDeadline: streak.hoursUntilDeadline,
+      cutoffLabel: streak.cutoffLabel,
+      msLeftTodayCutoff: streak.msLeftTodayCutoff,
+      paceStatus: streak.paceStatus,
+      paceLabel: streak.paceLabel,
+      streakStatusMessage: streak.streakStatusMessage,
+      autoAdjusted: streak.autoAdjusted,
+      neededPerDayMinutes: streak.neededPerDayMinutes,
+      neededTitlesPerDay: streak.neededTitlesPerDay,
+      ticketConfig: {
+        ...ticketConfig,
+        theaterName,
+      },
       activeTitle: nextUp,
       entries,
     });
@@ -243,7 +307,7 @@ publicRouter.get('/streak', optionalAuth, async (req, res, next) => {
 
 /**
  * GET /api/battle-plan
- * Returns the caller's live marathon schedule derived from the ordered DB catalog.
+ * Returns the caller's live marathon schedule automatically adjusted to ticket date & time.
  */
 publicRouter.get('/battle-plan', optionalAuth, async (req, res, next) => {
   try {
@@ -260,9 +324,15 @@ publicRouter.get('/battle-plan', optionalAuth, async (req, res, next) => {
       );
     }
 
-    const dailyMinutesBudget = savedPlan?.dailyMinutesBudget || 120;
+    const { config: ticketConfig, theaterName, hasSavedTicket } = resolveTicketConfigForRequest(
+      req.query as Record<string, unknown>,
+      savedPlan
+    );
+
+    const dailyMinutesBudget =
+      savedPlan?.dailyMinutesBudget || ticketConfig.dailyMinutesBudget || 180;
     const startDate = savedPlan?.startDate || new Date().toISOString().slice(0, 10);
-    const preferredDays = savedPlan?.preferredDays || [0, 1, 2, 3, 4, 5, 6];
+    const preferredDays = ticketConfig.preferredDays;
 
     const computed = computeBattlePlanSchedule({
       titles,
@@ -270,13 +340,27 @@ publicRouter.get('/battle-plan', optionalAuth, async (req, res, next) => {
       dailyMinutesBudget,
       startDate,
       preferredDays,
+      ticketDate: ticketConfig.ticketDate,
+      ticketTime: ticketConfig.ticketTime,
+      timezone: ticketConfig.timezone,
+      bufferHours: ticketConfig.bufferHours,
+      weekdayBudgetHours: ticketConfig.weekdayBudgetHours,
+      weekendBudgetHours: ticketConfig.weekendBudgetHours,
     });
 
     res.json({
       authenticated: Boolean(req.user),
+      hasSavedPlan: hasSavedTicket,
       dailyMinutesBudget,
       startDate,
       preferredDays,
+      ticketDate: ticketConfig.ticketDate,
+      ticketTime: ticketConfig.ticketTime,
+      timezone: ticketConfig.timezone,
+      bufferHours: ticketConfig.bufferHours,
+      weekdayBudgetHours: ticketConfig.weekdayBudgetHours,
+      weekendBudgetHours: ticketConfig.weekendBudgetHours,
+      theaterName,
       ...computed,
       lastReplannedAt: savedPlan?.lastReplannedAt || new Date().toISOString(),
       isStaleComparedToSaved: Boolean(savedPlan && savedPlan.catalogVersion !== computed.catalogVersion),
@@ -383,13 +467,39 @@ publicRouter.put('/user/battle-plan/settings', requireAuth, userMutationLimiter,
     const user = req.user!;
     const titles = await listTitles({ idToken: user.idToken, includeDrafts: false });
     const progressMap = await listUserProgress(user.uid, user.idToken);
+    const existingPlan = await fsGetDoc<BattlePlanRecord>(
+      `users/${user.uid}/battle_plans/default`,
+      user.idToken
+    );
+
+    const normalizedTicket = normalizeTicketConfig({
+      ticketDate: parsed.data.ticketDate ?? existingPlan?.ticketDate,
+      ticketTime: parsed.data.ticketTime ?? existingPlan?.ticketTime,
+      timezone: parsed.data.timezone ?? existingPlan?.timezone,
+      bufferHours: parsed.data.bufferHours ?? existingPlan?.bufferHours,
+      weekdayBudgetHours: parsed.data.weekdayBudgetHours ?? existingPlan?.weekdayBudgetHours,
+      weekendBudgetHours: parsed.data.weekendBudgetHours ?? existingPlan?.weekendBudgetHours,
+      preferredDays: parsed.data.preferredDays,
+      dailyMinutesBudget: parsed.data.dailyMinutesBudget,
+    });
+    const theaterName = (
+      parsed.data.theaterName ??
+      existingPlan?.theaterName ??
+      'AMC Lincoln Square IMAX'
+    ).slice(0, 120);
 
     const computed = computeBattlePlanSchedule({
       titles,
       progressBySlug: progressMap,
       dailyMinutesBudget: parsed.data.dailyMinutesBudget,
       startDate: parsed.data.startDate,
-      preferredDays: parsed.data.preferredDays,
+      preferredDays: normalizedTicket.preferredDays,
+      ticketDate: normalizedTicket.ticketDate,
+      ticketTime: normalizedTicket.ticketTime,
+      timezone: normalizedTicket.timezone,
+      bufferHours: normalizedTicket.bufferHours,
+      weekdayBudgetHours: normalizedTicket.weekdayBudgetHours,
+      weekendBudgetHours: normalizedTicket.weekendBudgetHours,
     });
 
     const nowIso = new Date().toISOString();
@@ -412,11 +522,17 @@ publicRouter.put('/user/battle-plan/settings', requireAuth, userMutationLimiter,
       );
     }
 
-    const existingPlan = await fsGetDoc(`users/${user.uid}/battle_plans/default`, user.idToken);
     const planFields = {
       dailyMinutesBudget: parsed.data.dailyMinutesBudget,
       startDate: parsed.data.startDate,
-      preferredDays: parsed.data.preferredDays,
+      preferredDays: normalizedTicket.preferredDays,
+      ticketDate: normalizedTicket.ticketDate,
+      ticketTime: normalizedTicket.ticketTime,
+      timezone: normalizedTicket.timezone,
+      bufferHours: normalizedTicket.bufferHours,
+      weekdayBudgetHours: normalizedTicket.weekdayBudgetHours,
+      weekendBudgetHours: normalizedTicket.weekendBudgetHours,
+      theaterName,
       scheduleItems: computed.scheduleItems,
       totalRemainingMinutes: computed.totalRemainingMinutes,
       estimatedFinishDate: computed.estimatedFinishDate,
@@ -438,7 +554,7 @@ publicRouter.put('/user/battle-plan/settings', requireAuth, userMutationLimiter,
 
     await fsCommit(writes, user.idToken);
     const saved = await fsGetDoc<BattlePlanRecord>(`users/${user.uid}/battle_plans/default`, user.idToken);
-    return res.json({ ok: true, battlePlan: saved });
+    return res.json({ ok: true, battlePlan: saved, computed });
   } catch (err) {
     return next(err);
   }

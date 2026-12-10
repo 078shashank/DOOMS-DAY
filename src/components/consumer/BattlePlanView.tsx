@@ -1,5 +1,11 @@
-import { useMemo, useState } from 'react';
-import type { BattlePlanScheduleItem, ProgressStatus, TitleListItem } from '../../../shared/types';
+import { useEffect, useMemo, useState } from 'react';
+import type {
+  BattlePlanScheduleItem,
+  ProgressStatus,
+  TitleListItem,
+  UserProgress,
+} from '../../../shared/types';
+import { computeTicketAwareSchedule } from '../../../shared/ticketSchedule';
 import {
   buildIcsCalendar,
   computeDaysUntilTicket,
@@ -13,6 +19,8 @@ interface BattlePlanViewProps {
   scheduleItems: BattlePlanScheduleItem[];
   totalRemainingMinutes: number;
   prefs: DoomUserPreferences;
+  todayTargetCount: number;
+  watchedTodayCount: number;
   onSavePreferences: (next: DoomUserPreferences) => Promise<void>;
   onOpenTitle: (slug: string) => void;
   onOpenStreak: () => void;
@@ -34,6 +42,8 @@ export function BattlePlanView({
   scheduleItems,
   totalRemainingMinutes,
   prefs,
+  todayTargetCount,
+  watchedTodayCount,
   onSavePreferences,
   onOpenTitle,
   onOpenStreak,
@@ -41,6 +51,8 @@ export function BattlePlanView({
 }: BattlePlanViewProps) {
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [editingBudget, setEditingBudget] = useState(false);
+  const [ticketDate, setTicketDate] = useState(prefs.ticketDate);
+  const [ticketTime, setTicketTime] = useState(prefs.ticketTime);
   const [weekdayHours, setWeekdayHours] = useState(prefs.weekdayBudgetHours);
   const [weekendHours, setWeekendHours] = useState(prefs.weekendBudgetHours);
   const [bufferHours, setBufferHours] = useState(prefs.bufferHours);
@@ -50,43 +62,63 @@ export function BattlePlanView({
   const [selectedCalDate, setSelectedCalDate] = useState<string | null>(null);
   const [busySlug, setBusySlug] = useState<string | null>(null);
 
+  useEffect(() => {
+    setTicketDate(prefs.ticketDate);
+    setTicketTime(prefs.ticketTime);
+    setWeekdayHours(prefs.weekdayBudgetHours);
+    setWeekendHours(prefs.weekendBudgetHours);
+    setBufferHours(prefs.bufferHours);
+  }, [
+    prefs.ticketDate,
+    prefs.ticketTime,
+    prefs.weekdayBudgetHours,
+    prefs.weekendBudgetHours,
+    prefs.bufferHours,
+  ]);
+
   const titleBySlug = useMemo(() => new Map(titles.map((t) => [t.slug, t])), [titles]);
   const tick = useMemo(
-    () => computeDaysUntilTicket(prefs.ticketDate, prefs.ticketTime),
-    [prefs.ticketDate, prefs.ticketTime]
+    () => computeDaysUntilTicket(ticketDate, ticketTime, prefs.timezone, bufferHours),
+    [ticketDate, ticketTime, prefs.timezone, bufferHours]
   );
 
-  const effectiveSchedule = useMemo<BattlePlanScheduleItem[]>(() => {
-    if (scheduleItems.length > 0) return scheduleItems;
-    const unwatched = titles.filter((t) => t.progress?.status !== 'watched');
-    const items: BattlePlanScheduleItem[] = [];
-    const cursor = new Date();
-    let usedToday = 0;
-    for (const t of unwatched) {
-      const isWeekend = cursor.getDay() === 0 || cursor.getDay() === 6;
-      const dayBudgetMins = (isWeekend ? weekendHours : weekdayHours) * 60;
-      const dur = Math.max(15, t.runtimeMinutes || 60);
-      if (usedToday > 0 && usedToday + dur > dayBudgetMins) {
-        cursor.setDate(cursor.getDate() + 1);
-        usedToday = 0;
-      }
-      items.push({
-        slug: t.slug,
-        order: t.order,
-        title: t.title,
-        saga: t.saga,
-        type: t.type,
-        runtimeMinutes: t.runtimeMinutes,
-        remainingMinutes: dur,
-        scheduledDate: cursor.toISOString().slice(0, 10),
-        status: t.progress?.status || 'unwatched',
-      });
-      usedToday += dur;
-    }
-    return items;
-  }, [scheduleItems, titles, weekdayHours, weekendHours]);
+  const hasUnsavedChanges =
+    ticketDate !== prefs.ticketDate ||
+    ticketTime !== prefs.ticketTime ||
+    weekdayHours !== prefs.weekdayBudgetHours ||
+    weekendHours !== prefs.weekendBudgetHours ||
+    bufferHours !== prefs.bufferHours;
 
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const liveComputed = useMemo(() => {
+    const progressMap = new Map<string, Pick<UserProgress, 'status' | 'watchedMinutes' | 'updatedAt'>>();
+    for (const t of titles) {
+      if (t.progress) {
+        progressMap.set(t.slug, t.progress);
+      }
+    }
+    return computeTicketAwareSchedule({
+      titles,
+      progressBySlug: progressMap,
+      config: {
+        ticketDate,
+        ticketTime,
+        timezone: prefs.timezone,
+        bufferHours,
+        weekdayBudgetHours: weekdayHours,
+        weekendBudgetHours: weekendHours,
+        preferredDays: [0, 1, 2, 3, 4, 5, 6],
+      },
+    });
+  }, [titles, ticketDate, ticketTime, prefs.timezone, bufferHours, weekdayHours, weekendHours]);
+
+  const effectiveSchedule = useMemo<BattlePlanScheduleItem[]>(() => {
+    if (hasUnsavedChanges || scheduleItems.length === 0) {
+      return liveComputed.scheduleItems;
+    }
+    return scheduleItems;
+  }, [hasUnsavedChanges, scheduleItems, liveComputed.scheduleItems]);
+
+  const todayKey = liveComputed.window.todayKey;
 
   const groupedDays = useMemo(() => {
     const map = new Map<string, BattlePlanScheduleItem[]>();
@@ -103,50 +135,48 @@ export function BattlePlanView({
   const upcomingDays = groupedDays.filter(([date]) => date > todayKey);
 
   const remainingHours =
-    (totalRemainingMinutes || effectiveSchedule.reduce((s, i) => s + i.remainingMinutes, 0)) / 60;
-  const neededPerDay = tick.totalDaysCeil > 0 ? remainingHours / tick.totalDaysCeil : remainingHours;
-  const avgBudget = (weekdayHours * 5 + weekendHours * 2) / 7;
-  const diffMinsPerDay = Math.round((neededPerDay - avgBudget) * 60);
+    (hasUnsavedChanges
+      ? liveComputed.totalRemainingMinutes
+      : totalRemainingMinutes || liveComputed.totalRemainingMinutes) / 60;
+  const neededPerDay = liveComputed.requiredDailyMinutes / 60;
 
-  const paceLabel =
-    neededPerDay > avgBudget * 1.15
-      ? `Behind • +${Math.max(15, diffMinsPerDay)}m/day`
-      : neededPerDay > avgBudget * 0.85
-        ? `Tight • +${Math.max(15, Math.abs(diffMinsPerDay))}m/day`
-        : 'On Track';
+  const paceLabel = liveComputed.paceLabel;
   const paceClass =
-    neededPerDay > avgBudget * 1.15
+    liveComputed.paceStatus === 'behind' || liveComputed.paceStatus === 'overdue'
       ? 'bg-error-container text-on-error-container'
-      : neededPerDay > avgBudget * 0.85
+      : liveComputed.paceStatus === 'tight'
         ? 'bg-tertiary-container text-on-tertiary-container'
         : 'bg-primary-container text-on-primary-container';
 
-  async function handleReplan() {
+  async function persistPlan(overrides?: Partial<DoomUserPreferences>) {
     setReplanning(true);
     try {
       const nextPrefs: DoomUserPreferences = {
         ...prefs,
-        weekdayBudgetHours: Math.max(1, Math.min(12, weekdayHours)),
-        weekendBudgetHours: Math.max(1, Math.min(16, weekendHours)),
-        bufferHours: Math.max(0, Math.min(48, bufferHours)),
+        ticketDate: overrides?.ticketDate ?? ticketDate,
+        ticketTime: overrides?.ticketTime ?? ticketTime,
+        weekdayBudgetHours: Math.max(1, Math.min(12, overrides?.weekdayBudgetHours ?? weekdayHours)),
+        weekendBudgetHours: Math.max(1, Math.min(16, overrides?.weekendBudgetHours ?? weekendHours)),
+        bufferHours: Math.max(0, Math.min(48, overrides?.bufferHours ?? bufferHours)),
       };
       await onSavePreferences(nextPrefs);
       setEditingBudget(false);
       setFlashRebalance(true);
-      const firstFew = effectiveSchedule.slice(0, 3);
-      const rangeTag =
-        firstFew.length > 1
-          ? `#${firstFew[0].order}–#${firstFew[firstFew.length - 1].order}`
-          : firstFew[0]
-            ? `#${firstFew[0].order}`
-            : 'Schedule';
+      const todayCount = liveComputed.scheduleItems.filter((s) => s.scheduledDate === todayKey).length;
       setDiffMessage(
-        `Re-balanced: ${rangeTag} aligned across your ${nextPrefs.weekdayBudgetHours}h weekday / ${nextPrefs.weekendBudgetHours}h weekend slots.`
+        `Auto-adjusted to ${nextPrefs.ticketDate} at ${nextPrefs.ticketTime} (${nextPrefs.bufferHours}h buffer): finish by ${liveComputed.estimatedFinishDate} • ${Math.max(
+          1,
+          todayCount + watchedTodayCount
+        )} title${todayCount + watchedTodayCount === 1 ? '' : 's'} queued today.`
       );
       window.setTimeout(() => setFlashRebalance(false), 400);
     } finally {
       setReplanning(false);
     }
+  }
+
+  async function handleReplan() {
+    await persistPlan();
   }
 
   function handleExportIcs() {
@@ -201,9 +231,9 @@ export function BattlePlanView({
       cells.push({ dateStr, dayNum: d, inMonth: true, items: byDate.get(dateStr) || [] });
     }
 
-    const ticketDateObj = new Date(`${prefs.ticketDate}T12:00:00`);
+    const ticketDateObj = new Date(`${ticketDate}T12:00:00`);
     const ticketLabel = Number.isNaN(ticketDateObj.getTime())
-      ? prefs.ticketDate
+      ? ticketDate
       : ticketDateObj.toLocaleDateString('en-US', {
           weekday: 'short',
           month: 'short',
@@ -215,7 +245,7 @@ export function BattlePlanView({
       ticketLabel,
       cells,
     };
-  }, [groupedDays, prefs.ticketDate]);
+  }, [groupedDays, ticketDate]);
 
   const selectedCalItems = useMemo(() => {
     if (!selectedCalDate) return [];
@@ -272,22 +302,27 @@ export function BattlePlanView({
           </div>
         </div>
 
-        {/* Budget & Buffer Controls */}
+        {/* Ticket Showtime & Budget Controls (Auto-Adjusts Watch Schedule & Streak) */}
         <div className="rounded-md bg-surface-container-low border border-outline-variant p-3 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setEditingBudget((v) => !v)}
-              className="flex flex-col text-left group"
+              className="flex flex-col text-left group min-w-0"
             >
               <span className="font-label text-label-sm uppercase text-on-surface-variant flex items-center gap-1">
-                <span>Daily Watch Budget</span>
+                <span>Ticket &amp; Daily Watch Budget</span>
                 <span className="material-symbols-outlined text-body-sm text-primary">
                   {editingBudget ? 'expand_less' : 'edit'}
                 </span>
               </span>
-              <span className="font-mono text-mono-sm text-on-surface">
-                Weekdays {weekdayHours}h • Weekends {weekendHours}h • Buffer {bufferHours}h
+              <span className="font-mono text-mono-sm text-on-surface truncate">
+                Ticket {ticketDate} {ticketTime} • Wkday {weekdayHours}h / Wkend {weekendHours}h • Buffer {bufferHours}h
+              </span>
+              <span className="font-body text-xs text-primary mt-0.5">
+                {liveComputed.autoAdjusted
+                  ? `Auto-paced to finish by ${liveComputed.estimatedFinishDate} • Streak goal: ${watchedTodayCount}/${Math.max(1, todayTargetCount)} today`
+                  : `Finish by ${liveComputed.estimatedFinishDate} • Streak goal: ${watchedTodayCount}/${Math.max(1, todayTargetCount)} today`}
               </span>
             </button>
 
@@ -300,51 +335,89 @@ export function BattlePlanView({
               <span className="material-symbols-outlined text-body-md" aria-hidden="true">
                 autorenew
               </span>
-              <span>{replanning ? 'Saving...' : 'Re-plan'}</span>
+              <span>{replanning ? 'Saving...' : hasUnsavedChanges ? 'Apply & Sync' : 'Re-plan'}</span>
             </button>
           </div>
 
           {editingBudget && (
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-outline-variant">
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-[11px] uppercase text-on-surface-variant">
-                  Weekday (h)
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  max={12}
-                  value={weekdayHours}
-                  onChange={(e) => setWeekdayHours(Number(e.target.value) || 1)}
-                  className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-[11px] uppercase text-on-surface-variant">
-                  Weekend (h)
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  max={16}
-                  value={weekendHours}
-                  onChange={(e) => setWeekendHours(Number(e.target.value) || 1)}
-                  className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-[11px] uppercase text-on-surface-variant">
-                  Buffer (h)
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={48}
-                  value={bufferHours}
-                  onChange={(e) => setBufferHours(Number(e.target.value) || 0)}
-                  className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
-                />
-              </label>
+            <div className="flex flex-col gap-2.5 pt-2 border-t border-outline-variant">
+              <div className="grid grid-cols-2 gap-2">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[11px] uppercase text-on-surface-variant">
+                    Ticket Date
+                  </span>
+                  <input
+                    type="date"
+                    value={ticketDate}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTicketDate(val);
+                      if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+                        void persistPlan({ ticketDate: val });
+                      }
+                    }}
+                    className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[11px] uppercase text-on-surface-variant">
+                    Show Time
+                  </span>
+                  <input
+                    type="time"
+                    value={ticketTime}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setTicketTime(val);
+                      if (/^\d{2}:\d{2}$/.test(val)) {
+                        void persistPlan({ ticketTime: val });
+                      }
+                    }}
+                    className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[11px] uppercase text-on-surface-variant">
+                    Weekday (h)
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={12}
+                    value={weekdayHours}
+                    onChange={(e) => setWeekdayHours(Number(e.target.value) || 1)}
+                    className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[11px] uppercase text-on-surface-variant">
+                    Weekend (h)
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={16}
+                    value={weekendHours}
+                    onChange={(e) => setWeekendHours(Number(e.target.value) || 1)}
+                    className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-[11px] uppercase text-on-surface-variant">
+                    Buffer (h)
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={48}
+                    value={bufferHours}
+                    onChange={(e) => setBufferHours(Number(e.target.value) || 0)}
+                    className="min-h-[40px] px-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-body-md text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </label>
+              </div>
             </div>
           )}
         </div>
@@ -655,7 +728,7 @@ export function BattlePlanView({
             {calendarData.cells.map((cell) => {
               const isToday = cell.dateStr === todayKey;
               const isMissed = cell.dateStr < todayKey && cell.items.length > 0;
-              const isTicket = cell.dateStr === prefs.ticketDate;
+              const isTicket = cell.dateStr === ticketDate;
               const isSelected = selectedCalDate === cell.dateStr;
 
               let tileClass = 'bg-surface-container-high text-on-surface';

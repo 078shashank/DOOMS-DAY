@@ -1,11 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   AuthMeResponse,
   BattlePlanScheduleItem,
   ProgressStatus,
   StreakEntry,
+  TicketPaceStatus,
   TitleListItem,
+  UserProgress,
 } from '../shared/types';
+import {
+  computeTicketAwareSchedule,
+  computeTicketAwareStreak,
+} from '../shared/ticketSchedule';
 import {
   bulkUpdateUserProgress,
   fetchAuthMe,
@@ -107,15 +113,57 @@ export default function App() {
   const [totalRemainingMinutes, setTotalRemainingMinutes] = useState(0);
   const [streakEntries, setStreakEntries] = useState<StreakEntry[]>([]);
   const [streakActiveTitle, setStreakActiveTitle] = useState<StreakEntry | null>(null);
-  const [streakStats, setStreakStats] = useState({
+  const [streakStats, setStreakStats] = useState<{
+    watchedCount: number;
+    totalCount: number;
+    currentStreak: number;
+    longestStreak: number;
+    watchedTodayCount: number;
+    watchedTodayMinutes: number;
+    todayTargetCount: number;
+    todayTargetMinutes: number;
+    todayRemainingCount: number;
+    todayGoalDone: boolean;
+    todaySlateSlugs: string[];
+    requiredStreakDays: number;
+    daysUntilTicket: number;
+    hoursUntilDeadline: number;
+    cutoffLabel: string;
+    msLeftTodayCutoff: number;
+    paceStatus: TicketPaceStatus;
+    paceLabel: string;
+    streakStatusMessage: string;
+    autoAdjusted: boolean;
+    neededPerDayMinutes: number;
+    neededTitlesPerDay: number;
+  }>({
     watchedCount: 0,
     totalCount: 0,
     currentStreak: 0,
     longestStreak: 0,
     watchedTodayCount: 0,
+    watchedTodayMinutes: 0,
+    todayTargetCount: 1,
+    todayTargetMinutes: 0,
+    todayRemainingCount: 1,
+    todayGoalDone: false,
+    todaySlateSlugs: [],
+    requiredStreakDays: 0,
+    daysUntilTicket: 1,
+    hoursUntilDeadline: 24,
+    cutoffLabel: 'before midnight',
+    msLeftTodayCutoff: 0,
+    paceStatus: 'on_track',
+    paceLabel: 'On Track',
+    streakStatusMessage: '',
+    autoAdjusted: false,
+    neededPerDayMinutes: 0,
+    neededTitlesPerDay: 0,
   });
 
   const [prefs, setPrefs] = useState<DoomUserPreferences>(() => loadUserPreferences(null));
+  const prefsRef = useRef<DoomUserPreferences>(prefs);
+  prefsRef.current = prefs;
 
   const notify = useCallback((msg: string, tone: 'success' | 'error' = 'success') => {
     setToast({ msg, tone });
@@ -124,44 +172,112 @@ export default function App() {
     }, 4500);
   }, []);
 
-  const refreshPublicData = useCallback(async () => {
-    setLoadingCatalog(true);
-    try {
-      const [titlesRes, planRes, streakRes] = await Promise.all([
-        fetchTitles(),
-        fetchBattlePlan(),
-        fetchStreak(),
-      ]);
-      setTitles(titlesRes.titles);
-      setScheduleItems(planRes.scheduleItems);
-      setTotalRemainingMinutes(planRes.totalRemainingMinutes);
-      setStreakEntries(streakRes.entries);
-      setStreakActiveTitle(streakRes.activeTitle);
-      setStreakStats({
-        watchedCount: streakRes.watchedCount,
-        totalCount: streakRes.totalCount,
-        currentStreak: streakRes.currentStreak,
-        longestStreak: streakRes.longestStreak,
-        watchedTodayCount: streakRes.watchedTodayCount,
-      });
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Could not load catalog from API', 'error');
-    } finally {
-      setLoadingCatalog(false);
-    }
-  }, [notify]);
+  const refreshPublicData = useCallback(
+    async (overridePrefs?: DoomUserPreferences, uidForSync?: string | null) => {
+      setLoadingCatalog(true);
+      try {
+        const activePrefs = overridePrefs || prefsRef.current;
+        const ticketParams = {
+          ticketDate: activePrefs.ticketDate,
+          ticketTime: activePrefs.ticketTime,
+          timezone: activePrefs.timezone,
+          bufferHours: activePrefs.bufferHours,
+          weekdayBudgetHours: activePrefs.weekdayBudgetHours,
+          weekendBudgetHours: activePrefs.weekendBudgetHours,
+          theaterName: activePrefs.theaterName,
+        };
+        const [titlesRes, planRes, streakRes] = await Promise.all([
+          fetchTitles(),
+          fetchBattlePlan(ticketParams),
+          fetchStreak(ticketParams),
+        ]);
+        setTitles(titlesRes.titles);
+        setScheduleItems(planRes.scheduleItems);
+        setTotalRemainingMinutes(planRes.totalRemainingMinutes);
+        setStreakEntries(streakRes.entries);
+        setStreakActiveTitle(streakRes.activeTitle);
+        setStreakStats({
+          watchedCount: streakRes.watchedCount,
+          totalCount: streakRes.totalCount,
+          currentStreak: streakRes.currentStreak,
+          longestStreak: streakRes.longestStreak,
+          watchedTodayCount: streakRes.watchedTodayCount,
+          watchedTodayMinutes: streakRes.watchedTodayMinutes,
+          todayTargetCount: streakRes.todayTargetCount,
+          todayTargetMinutes: streakRes.todayTargetMinutes,
+          todayRemainingCount: streakRes.todayRemainingCount,
+          todayGoalDone: streakRes.todayGoalDone,
+          todaySlateSlugs: streakRes.todaySlateSlugs,
+          requiredStreakDays: streakRes.requiredStreakDays,
+          daysUntilTicket: streakRes.daysUntilTicket,
+          hoursUntilDeadline: streakRes.hoursUntilDeadline,
+          cutoffLabel: streakRes.cutoffLabel,
+          msLeftTodayCutoff: streakRes.msLeftTodayCutoff,
+          paceStatus: streakRes.paceStatus,
+          paceLabel: streakRes.paceLabel,
+          streakStatusMessage: streakRes.streakStatusMessage,
+          autoAdjusted: streakRes.autoAdjusted,
+          neededPerDayMinutes: streakRes.neededPerDayMinutes,
+          neededTitlesPerDay: streakRes.neededTitlesPerDay,
+        });
+
+        // Hydrate local preferences from Firestore saved ticket settings when available
+        if (!overridePrefs && planRes.authenticated && planRes.hasSavedPlan) {
+          const hydrated: DoomUserPreferences = {
+            ...activePrefs,
+            ticketDate: planRes.ticketDate || activePrefs.ticketDate,
+            ticketTime: planRes.ticketTime || activePrefs.ticketTime,
+            timezone: planRes.timezone || activePrefs.timezone,
+            bufferHours:
+              typeof planRes.bufferHours === 'number' ? planRes.bufferHours : activePrefs.bufferHours,
+            weekdayBudgetHours:
+              typeof planRes.weekdayBudgetHours === 'number'
+                ? planRes.weekdayBudgetHours
+                : activePrefs.weekdayBudgetHours,
+            weekendBudgetHours:
+              typeof planRes.weekendBudgetHours === 'number'
+                ? planRes.weekendBudgetHours
+                : activePrefs.weekendBudgetHours,
+            theaterName: planRes.theaterName || activePrefs.theaterName,
+          };
+          const changed =
+            hydrated.ticketDate !== activePrefs.ticketDate ||
+            hydrated.ticketTime !== activePrefs.ticketTime ||
+            hydrated.timezone !== activePrefs.timezone ||
+            hydrated.bufferHours !== activePrefs.bufferHours ||
+            hydrated.weekdayBudgetHours !== activePrefs.weekdayBudgetHours ||
+            hydrated.weekendBudgetHours !== activePrefs.weekendBudgetHours ||
+            hydrated.theaterName !== activePrefs.theaterName;
+          if (changed) {
+            saveUserPreferences(uidForSync ?? null, hydrated);
+            setPrefs(hydrated);
+          }
+        }
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'Could not load catalog from API', 'error');
+      } finally {
+        setLoadingCatalog(false);
+      }
+    },
+    [notify]
+  );
 
   const refreshAuthAndData = useCallback(async () => {
+    let resolvedUid: string | null = null;
     try {
       const me = await fetchAuthMe();
       setAuth(me);
-      setPrefs(loadUserPreferences(me.uid));
+      resolvedUid = me.uid;
+      const loaded = loadUserPreferences(me.uid);
+      setPrefs(loaded);
+      prefsRef.current = loaded;
       if (!me.isAdmin) {
         setMode('consumer');
       }
     } catch {
       const fbUser = firebaseAuth.currentUser;
       if (fbUser) {
+        resolvedUid = fbUser.uid;
         setAuth({
           authenticated: true,
           uid: fbUser.uid,
@@ -177,7 +293,9 @@ export default function App() {
             databaseId: '',
           },
         });
-        setPrefs(loadUserPreferences(fbUser.uid));
+        const loaded = loadUserPreferences(fbUser.uid);
+        setPrefs(loaded);
+        prefsRef.current = loaded;
       } else {
         setAuth(null);
       }
@@ -185,7 +303,7 @@ export default function App() {
     } finally {
       setAuthReady(true);
     }
-    await refreshPublicData();
+    await refreshPublicData(undefined, resolvedUid);
   }, [refreshPublicData]);
 
   useEffect(() => {
@@ -216,9 +334,72 @@ export default function App() {
     notify('Signed out.', 'success');
   }
 
+  function recomputeGuestState(nextTitles: TitleListItem[], nextPrefs: DoomUserPreferences) {
+    const progressMap = new Map<string, Pick<UserProgress, 'status' | 'watchedMinutes' | 'updatedAt'>>();
+    for (const t of nextTitles) {
+      if (t.progress) {
+        progressMap.set(t.slug, t.progress);
+      }
+    }
+    const cfg = {
+      ticketDate: nextPrefs.ticketDate,
+      ticketTime: nextPrefs.ticketTime,
+      timezone: nextPrefs.timezone,
+      bufferHours: nextPrefs.bufferHours,
+      weekdayBudgetHours: nextPrefs.weekdayBudgetHours,
+      weekendBudgetHours: nextPrefs.weekendBudgetHours,
+      preferredDays: [0, 1, 2, 3, 4, 5, 6],
+    };
+    const sched = computeTicketAwareSchedule({
+      titles: nextTitles,
+      progressBySlug: progressMap,
+      config: cfg,
+    });
+    const streak = computeTicketAwareStreak({
+      titles: nextTitles,
+      progressBySlug: progressMap,
+      config: cfg,
+    });
+    setScheduleItems(sched.scheduleItems);
+    setTotalRemainingMinutes(sched.totalRemainingMinutes);
+    setStreakEntries((prev) =>
+      prev.map((e) => ({
+        ...e,
+        progressStatus: progressMap.get(e.slug)?.status || 'unwatched',
+      }))
+    );
+    const watchedCount = nextTitles.filter((t) => t.progress?.status === 'watched').length;
+    setStreakStats((prev) => ({
+      ...prev,
+      watchedCount,
+      totalCount: nextTitles.length,
+      currentStreak: streak.currentStreak,
+      longestStreak: streak.longestStreak,
+      watchedTodayCount: streak.watchedTodayCount,
+      watchedTodayMinutes: streak.watchedTodayMinutes,
+      todayTargetCount: streak.todayTargetCount,
+      todayTargetMinutes: streak.todayTargetMinutes,
+      todayRemainingCount: streak.todayRemainingCount,
+      todayGoalDone: streak.todayGoalDone,
+      todaySlateSlugs: streak.todaySlateSlugs,
+      requiredStreakDays: streak.requiredStreakDays,
+      daysUntilTicket: streak.daysUntilTicket,
+      hoursUntilDeadline: streak.hoursUntilDeadline,
+      cutoffLabel: streak.cutoffLabel,
+      msLeftTodayCutoff: streak.msLeftTodayCutoff,
+      paceStatus: streak.paceStatus,
+      paceLabel: streak.paceLabel,
+      streakStatusMessage: streak.streakStatusMessage,
+      autoAdjusted: streak.autoAdjusted,
+      neededPerDayMinutes: streak.neededPerDayMinutes,
+      neededTitlesPerDay: streak.neededTitlesPerDay,
+    }));
+  }
+
   async function handleSavePreferences(next: DoomUserPreferences) {
     saveUserPreferences(auth?.uid ?? null, next);
     setPrefs(next);
+    prefsRef.current = next;
     if (auth?.authenticated) {
       const avgDailyMinutes = Math.max(
         15,
@@ -228,42 +409,42 @@ export default function App() {
         dailyMinutesBudget: avgDailyMinutes,
         startDate: new Date().toISOString().slice(0, 10),
         preferredDays: [0, 1, 2, 3, 4, 5, 6],
+        ticketDate: next.ticketDate,
+        ticketTime: next.ticketTime,
+        timezone: next.timezone,
+        bufferHours: next.bufferHours,
+        weekdayBudgetHours: next.weekdayBudgetHours,
+        weekendBudgetHours: next.weekendBudgetHours,
+        theaterName: next.theaterName,
       });
-      await refreshPublicData();
+      await refreshPublicData(next, auth.uid);
+    } else {
+      recomputeGuestState(titles, next);
     }
   }
 
   async function handleUpdateProgress(slug: string, status: ProgressStatus) {
     if (!auth?.authenticated) {
-      // Optimistic guest-mode local update (prompts sign-in for Firestore persistence)
-      setTitles((prev) =>
-        prev.map((t) =>
-          t.slug === slug
-            ? {
-                ...t,
-                progress: {
-                  userId: 'guest',
-                  titleId: slug,
-                  status,
-                  watchedMinutes: status === 'watched' ? t.runtimeMinutes : 0,
-                  completedEpisodes: status === 'watched' ? t.episodeCount || 0 : 0,
-                  rating: 0,
-                  createdAt: new Date().toISOString(),
-                  updatedAt: new Date().toISOString(),
-                },
-              }
-            : t
-        )
+      const nowIso = new Date().toISOString();
+      const nextTitles = titles.map((t) =>
+        t.slug === slug
+          ? {
+              ...t,
+              progress: {
+                userId: 'guest',
+                titleId: slug,
+                status,
+                watchedMinutes: status === 'watched' ? t.runtimeMinutes : 0,
+                completedEpisodes: status === 'watched' ? t.episodeCount || 0 : 0,
+                rating: 0,
+                createdAt: t.progress?.createdAt || nowIso,
+                updatedAt: nowIso,
+              },
+            }
+          : t
       );
-      if (status === 'watched') {
-        setStreakStats((prev) => ({
-          ...prev,
-          watchedCount: prev.watchedCount + 1,
-          watchedTodayCount: prev.watchedTodayCount + 1,
-          currentStreak: Math.max(1, prev.currentStreak),
-          longestStreak: Math.max(1, prev.longestStreak),
-        }));
-      }
+      setTitles(nextTitles);
+      recomputeGuestState(nextTitles, prefsRef.current);
       notify('Updated in Guest Preview — sign in with Google to persist to Firestore.', 'success');
       return;
     }
@@ -281,13 +462,9 @@ export default function App() {
       .filter((t) => t.progress && t.progress.status !== 'unwatched')
       .map((t) => t.slug);
     if (!auth?.authenticated) {
-      setTitles((prev) => prev.map((t) => ({ ...t, progress: null })));
-      setStreakStats((prev) => ({
-        ...prev,
-        watchedCount: 0,
-        watchedTodayCount: 0,
-        currentStreak: 0,
-      }));
+      const nextTitles = titles.map((t) => ({ ...t, progress: null }));
+      setTitles(nextTitles);
+      recomputeGuestState(nextTitles, prefsRef.current);
       notify('Cleared local Guest Preview watch progress.', 'success');
       return;
     }
@@ -492,7 +669,7 @@ export default function App() {
                         <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                           notifications
                         </span>
-                        {streakStats.watchedTodayCount === 0 && (
+                        {!streakStats.todayGoalDone && titles.length > 0 && (
                           <span
                             role="status"
                             aria-label="Unread alerts"
@@ -521,12 +698,17 @@ export default function App() {
                                 ? 'Open Admin to seed the MCU catalog.'
                                 : 'Catalog updates will appear here once published.'}
                             </p>
-                          ) : streakStats.watchedTodayCount === 0 ? (
+                          ) : !streakStats.todayGoalDone ? (
                             <div className="p-2.5 rounded bg-error-container/45 border border-error/50 text-on-error-container">
-                              Streak at risk today — log at least one watch before midnight.
+                              {streakStats.streakStatusMessage ||
+                                `Watch ${streakStats.todayRemainingCount} more title${
+                                  streakStats.todayRemainingCount === 1 ? '' : 's'
+                                } ${streakStats.cutoffLabel} to lock today’s streak.`}
                             </div>
                           ) : (
-                            <p className="text-primary">Today’s streak goal is complete!</p>
+                            <p className="text-primary">
+                              {streakStats.streakStatusMessage || 'Today’s ticket-paced streak goal is complete!'}
+                            </p>
                           )}
                           {!auth?.authenticated && (
                             <button
@@ -581,6 +763,13 @@ export default function App() {
                     currentStreak={streakStats.currentStreak}
                     longestStreak={streakStats.longestStreak}
                     watchedTodayCount={streakStats.watchedTodayCount}
+                    todayTargetCount={streakStats.todayTargetCount}
+                    todayGoalDone={streakStats.todayGoalDone}
+                    todaySlateSlugs={streakStats.todaySlateSlugs}
+                    cutoffLabel={streakStats.cutoffLabel}
+                    streakStatusMessage={streakStats.streakStatusMessage}
+                    requiredStreakDays={streakStats.requiredStreakDays}
+                    autoAdjusted={streakStats.autoAdjusted}
                     scheduleItems={scheduleItems}
                     onOpenTitle={openTitleDetail}
                     onUpdateProgress={handleUpdateProgress}
@@ -595,6 +784,8 @@ export default function App() {
                     scheduleItems={scheduleItems}
                     totalRemainingMinutes={totalRemainingMinutes}
                     prefs={prefs}
+                    todayTargetCount={streakStats.todayTargetCount}
+                    watchedTodayCount={streakStats.watchedTodayCount}
                     onSavePreferences={handleSavePreferences}
                     onOpenTitle={openTitleDetail}
                     onOpenStreak={() => setConsumerScreen('streak')}
@@ -633,6 +824,19 @@ export default function App() {
                     currentStreak={streakStats.currentStreak}
                     longestStreak={streakStats.longestStreak}
                     watchedTodayCount={streakStats.watchedTodayCount}
+                    todayTargetCount={streakStats.todayTargetCount}
+                    todayTargetMinutes={streakStats.todayTargetMinutes}
+                    todayRemainingCount={streakStats.todayRemainingCount}
+                    todayGoalDone={streakStats.todayGoalDone}
+                    todaySlateSlugs={streakStats.todaySlateSlugs}
+                    requiredStreakDays={streakStats.requiredStreakDays}
+                    cutoffLabel={streakStats.cutoffLabel}
+                    paceLabel={streakStats.paceLabel}
+                    paceStatus={streakStats.paceStatus}
+                    streakStatusMessage={streakStats.streakStatusMessage}
+                    autoAdjusted={streakStats.autoAdjusted}
+                    prefs={prefs}
+                    onSavePreferences={handleSavePreferences}
                     onOpenTitle={openTitleDetail}
                     onUpdateProgress={handleUpdateProgress}
                   />

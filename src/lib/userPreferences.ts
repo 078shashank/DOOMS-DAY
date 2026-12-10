@@ -1,3 +1,5 @@
+import { computeTicketWindow } from '../../shared/ticketSchedule';
+
 export interface DoomUserPreferences {
   ticketDate: string; // YYYY-MM-DD
   ticketTime: string; // HH:mm
@@ -67,28 +69,54 @@ export function formatRuntime(minutes: number): string {
   return `${h}h ${String(m).padStart(2, '0')}m`;
 }
 
-export function computeDaysUntilTicket(ticketDate: string, ticketTime: string): {
+export function formatDurationMs(ms: number): string {
+  const safe = Math.max(0, ms);
+  const hrs = Math.floor(safe / 3_600_000);
+  const mins = Math.floor((safe % 3_600_000) / 60_000);
+  if (hrs <= 0) return `${mins}m`;
+  return `${hrs}h ${mins}m`;
+}
+
+export function computeDaysUntilTicket(
+  ticketDate: string,
+  ticketTime: string,
+  timezone?: string,
+  bufferHours?: number
+): {
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
   totalMs: number;
   totalDaysCeil: number;
+  hoursUntilDeadline: number;
+  todayKey: string;
+  deadlineDateKey: string;
+  cutoffLabel: string;
+  msLeftTodayCutoff: number;
+  isShowtimePassed: boolean;
+  isDeadlinePassed: boolean;
 } {
-  const target = new Date(`${ticketDate}T${ticketTime || '19:00'}:00`);
-  const now = new Date();
-  const diff = Math.max(0, target.getTime() - now.getTime());
-  const days = Math.floor(diff / 86_400_000);
-  const hours = Math.floor((diff % 86_400_000) / 3_600_000);
-  const minutes = Math.floor((diff % 3_600_000) / 60_000);
-  const seconds = Math.floor((diff % 60_000) / 1000);
+  const w = computeTicketWindow({
+    ticketDate,
+    ticketTime: ticketTime || '19:00',
+    timezone: timezone || DEFAULT_PREFERENCES.timezone,
+    bufferHours: typeof bufferHours === 'number' ? bufferHours : DEFAULT_PREFERENCES.bufferHours,
+  });
   return {
-    days,
-    hours,
-    minutes,
-    seconds,
-    totalMs: diff,
-    totalDaysCeil: Math.max(1, Math.ceil(diff / 86_400_000)),
+    days: w.daysUntilTicket,
+    hours: w.hoursUntilTicket,
+    minutes: w.minutesUntilTicket,
+    seconds: w.secondsUntilTicket,
+    totalMs: w.msUntilTicket,
+    totalDaysCeil: w.totalDaysCeil,
+    hoursUntilDeadline: w.hoursUntilDeadline,
+    todayKey: w.todayKey,
+    deadlineDateKey: w.deadlineDateKey,
+    cutoffLabel: w.cutoffLabel,
+    msLeftTodayCutoff: w.msLeftTodayCutoff,
+    isShowtimePassed: w.isShowtimePassed,
+    isDeadlinePassed: w.isDeadlinePassed,
   };
 }
 

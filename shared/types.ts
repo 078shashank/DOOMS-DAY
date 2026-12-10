@@ -221,6 +221,14 @@ export interface AdminDashboardSummary {
   flags: AdminSystemFlags;
 }
 
+export type TicketPaceStatus =
+  | 'completed'
+  | 'ahead'
+  | 'on_track'
+  | 'tight'
+  | 'behind'
+  | 'overdue';
+
 export interface BattlePlanScheduleItem {
   slug: string;
   order: number;
@@ -238,6 +246,13 @@ export interface BattlePlanRecord {
   dailyMinutesBudget: number;
   startDate: string;
   preferredDays: number[];
+  ticketDate?: string;
+  ticketTime?: string;
+  timezone?: string;
+  bufferHours?: number;
+  weekdayBudgetHours?: number;
+  weekendBudgetHours?: number;
+  theaterName?: string;
   scheduleItems: BattlePlanScheduleItem[];
   totalRemainingMinutes: number;
   estimatedFinishDate: string;

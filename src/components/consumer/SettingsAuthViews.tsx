@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AuthMeResponse, TitleListItem } from '../../../shared/types';
+import type { AuthMeResponse, TitleListItem, UserProgress } from '../../../shared/types';
+import {
+  computeTicketAwareSchedule,
+  computeTicketAwareStreak,
+} from '../../../shared/ticketSchedule';
 import { bulkUpdateUserProgress } from '../../lib/apiClient';
 import {
   resetPasswordByEmail,
   signInWithEmail,
   signUpWithEmail,
 } from '../../lib/firebase';
-import { computeDaysUntilTicket, type DoomUserPreferences } from '../../lib/userPreferences';
+import { type DoomUserPreferences } from '../../lib/userPreferences';
 
 /* ---------- Settings Screen (Exact Figma Look & Feel) ---------- */
 
@@ -44,6 +48,33 @@ export function SettingsView({
   useEffect(() => {
     setForm(prefs);
   }, [prefs]);
+
+  const liveTicketImpact = useMemo(() => {
+    const progressMap = new Map<string, Pick<UserProgress, 'status' | 'watchedMinutes' | 'updatedAt'>>();
+    for (const t of titles) {
+      if (t.progress) progressMap.set(t.slug, t.progress);
+    }
+    const cfg = {
+      ticketDate: form.ticketDate,
+      ticketTime: form.ticketTime,
+      timezone: form.timezone,
+      bufferHours: form.bufferHours,
+      weekdayBudgetHours: form.weekdayBudgetHours,
+      weekendBudgetHours: form.weekendBudgetHours,
+      preferredDays: [0, 1, 2, 3, 4, 5, 6],
+    };
+    const sched = computeTicketAwareSchedule({ titles, progressBySlug: progressMap, config: cfg });
+    const streak = computeTicketAwareStreak({ titles, progressBySlug: progressMap, config: cfg });
+    return { sched, streak };
+  }, [
+    titles,
+    form.ticketDate,
+    form.ticketTime,
+    form.timezone,
+    form.bufferHours,
+    form.weekdayBudgetHours,
+    form.weekendBudgetHours,
+  ]);
 
   async function persistPreferences(next: DoomUserPreferences, feedback = 'Settings saved.') {
     setForm(next);
@@ -212,6 +243,31 @@ export function SettingsView({
                 <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
               </select>
             </label>
+          </div>
+
+          {/* Live Auto-Adjustment Preview */}
+          <div className="rounded-md bg-surface-container border border-primary/40 p-3 flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label text-label-sm uppercase tracking-wider text-primary">
+                Auto-Adjusted Watch &amp; Streak Preview
+              </span>
+              <span className="font-mono text-xs text-tertiary">
+                {liveTicketImpact.sched.paceLabel}
+              </span>
+            </div>
+            <p className="font-mono text-xs text-on-surface">
+              {liveTicketImpact.sched.window.totalDaysCeil}d until showtime ·{' '}
+              {(liveTicketImpact.sched.requiredDailyMinutes / 60).toFixed(1)}h/day ·{' '}
+              {liveTicketImpact.sched.requiredTitlesPerDay.toFixed(1)} titles/day · Finish by{' '}
+              {liveTicketImpact.sched.estimatedFinishDate}
+            </p>
+            <p className="font-body text-xs text-on-surface-variant">
+              Today&apos;s streak target adjusts to{' '}
+              <strong className="text-on-surface">
+                {liveTicketImpact.streak.watchedTodayCount}/{Math.max(1, liveTicketImpact.streak.todayTargetCount)}
+              </strong>{' '}
+              titles ({liveTicketImpact.streak.cutoffLabel}). Click Save to lock across Battle Plan &amp; Streak.
+            </p>
           </div>
         </section>
 
@@ -444,27 +500,42 @@ export function OnboardingView({
   }, [titles]);
 
   const previewStats = useMemo(() => {
-    const remaining = titles.filter((t) => !selectedSagas.has(t.saga));
-    const mins = remaining.reduce((s, t) => s + (t.runtimeMinutes || 0), 0);
-    const hours = mins / 60;
-    const tick = computeDaysUntilTicket(form.ticketDate, form.ticketTime);
-    const days = Math.max(1, tick.totalDaysCeil);
-    const neededPerDay = hours / days;
-    const avgBudget = (form.weekdayBudgetHours * 5 + form.weekendBudgetHours * 2) / 7;
-    const paceStatus =
-      neededPerDay > avgBudget * 1.15
-        ? 'Behind'
-        : neededPerDay > avgBudget * 0.85
-          ? 'Tight'
-          : 'On Track';
+    const progressMap = new Map<string, Pick<UserProgress, 'status' | 'watchedMinutes' | 'updatedAt'>>();
+    for (const t of titles) {
+      if (selectedSagas.has(t.saga)) {
+        progressMap.set(t.slug, { status: 'watched', watchedMinutes: t.runtimeMinutes, updatedAt: '' });
+      }
+    }
+    const sched = computeTicketAwareSchedule({
+      titles,
+      progressBySlug: progressMap,
+      config: {
+        ticketDate: form.ticketDate,
+        ticketTime: form.ticketTime,
+        timezone: form.timezone,
+        bufferHours: form.bufferHours,
+        weekdayBudgetHours: form.weekdayBudgetHours,
+        weekendBudgetHours: form.weekendBudgetHours,
+        preferredDays: [0, 1, 2, 3, 4, 5, 6],
+      },
+    });
     return {
-      count: remaining.length,
-      hours,
-      days,
-      neededPerDay,
-      paceStatus,
+      count: sched.remainingTitlesCount,
+      hours: sched.totalRemainingMinutes / 60,
+      days: sched.usableDaysCount,
+      neededPerDay: sched.requiredDailyMinutes / 60,
+      paceStatus: sched.paceLabel,
     };
-  }, [titles, selectedSagas, form.ticketDate, form.ticketTime, form.weekdayBudgetHours, form.weekendBudgetHours]);
+  }, [
+    titles,
+    selectedSagas,
+    form.ticketDate,
+    form.ticketTime,
+    form.timezone,
+    form.bufferHours,
+    form.weekdayBudgetHours,
+    form.weekendBudgetHours,
+  ]);
 
   function toggleSaga(saga: string) {
     setSelectedSagas((prev) => {

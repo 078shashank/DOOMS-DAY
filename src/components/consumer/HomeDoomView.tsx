@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { BattlePlanScheduleItem, ProgressStatus, TitleListItem } from '../../../shared/types';
+import type {
+  BattlePlanScheduleItem,
+  ProgressStatus,
+  TitleListItem,
+  UserProgress,
+} from '../../../shared/types';
+import { computeTicketAwareSchedule } from '../../../shared/ticketSchedule';
 import { getOttButtonLabel } from '../../../shared/ottLinks';
 import {
   computeDaysUntilTicket,
+  formatDurationMs,
   formatRuntime,
   type DoomUserPreferences,
 } from '../../lib/userPreferences';
@@ -18,6 +25,13 @@ interface HomeDoomViewProps {
   currentStreak: number;
   longestStreak: number;
   watchedTodayCount: number;
+  todayTargetCount: number;
+  todayGoalDone: boolean;
+  todaySlateSlugs: string[];
+  cutoffLabel: string;
+  streakStatusMessage: string;
+  requiredStreakDays: number;
+  autoAdjusted: boolean;
   scheduleItems: BattlePlanScheduleItem[];
   onOpenTitle: (slug: string) => void;
   onUpdateProgress: (slug: string, status: ProgressStatus) => Promise<void>;
@@ -37,16 +51,6 @@ const HERO_SPARKS = [
   { left: '84%', bottom: '18%', delay: '0.9s', duration: '4.8s', size: 3, tone: 'emerald' },
   { left: '92%', bottom: '11%', delay: '1.5s', duration: '4.2s', size: 2, tone: 'gold' },
 ] as const;
-
-function getTimeLeftToday(): string {
-  const now = new Date();
-  const midnight = new Date(now);
-  midnight.setHours(24, 0, 0, 0);
-  const diffMs = Math.max(0, midnight.getTime() - now.getTime());
-  const hrs = Math.floor(diffMs / 3600000);
-  const mins = Math.floor((diffMs % 3600000) / 60000);
-  return `${hrs}h ${mins}m`;
-}
 
 function DoomArcaneSigil({ active }: { active: boolean }) {
   return (
@@ -129,14 +133,22 @@ export function HomeDoomView({
   currentStreak,
   longestStreak,
   watchedTodayCount,
+  todayTargetCount,
+  todayGoalDone,
+  todaySlateSlugs,
+  cutoffLabel,
+  streakStatusMessage,
+  requiredStreakDays,
+  autoAdjusted,
   scheduleItems,
   onOpenTitle,
   onUpdateProgress,
   onNavigate,
   onOpenAdmin,
 }: HomeDoomViewProps) {
-  const [tick, setTick] = useState(() => computeDaysUntilTicket(prefs.ticketDate, prefs.ticketTime));
-  const [leftToday, setLeftToday] = useState(() => getTimeLeftToday());
+  const [tick, setTick] = useState(() =>
+    computeDaysUntilTicket(prefs.ticketDate, prefs.ticketTime, prefs.timezone, prefs.bufferHours)
+  );
   const [fxEnabled, setFxEnabled] = useState<boolean>(() => prefs.themeParticles);
   const [surgeKey, setSurgeKey] = useState(0);
   const [dossierTab, setDossierTab] = useState<'convergence' | 'threads' | 'relics'>('convergence');
@@ -147,14 +159,14 @@ export function HomeDoomView({
   }, [prefs.themeParticles]);
 
   useEffect(() => {
-    setTick(computeDaysUntilTicket(prefs.ticketDate, prefs.ticketTime));
-    setLeftToday(getTimeLeftToday());
+    setTick(computeDaysUntilTicket(prefs.ticketDate, prefs.ticketTime, prefs.timezone, prefs.bufferHours));
     const timer = window.setInterval(() => {
-      setTick(computeDaysUntilTicket(prefs.ticketDate, prefs.ticketTime));
-      setLeftToday(getTimeLeftToday());
+      setTick(computeDaysUntilTicket(prefs.ticketDate, prefs.ticketTime, prefs.timezone, prefs.bufferHours));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [prefs.ticketDate, prefs.ticketTime]);
+  }, [prefs.ticketDate, prefs.ticketTime, prefs.timezone, prefs.bufferHours]);
+
+  const leftToday = formatDurationMs(tick.msLeftTodayCutoff);
 
   const stats = useMemo(() => {
     const total = titles.length;
@@ -166,32 +178,39 @@ export function HomeDoomView({
     const totalMinutes = watchedMinutes + remainingMinutes;
     const remainingHours = remainingMinutes / 60;
     const watchedHours = watchedMinutes / 60;
-    const neededPerDayHours =
-      tick.totalDaysCeil > 0 ? remainingHours / tick.totalDaysCeil : remainingHours;
-    const titlesPerDay =
-      tick.totalDaysCeil > 0 ? remainingTitles.length / tick.totalDaysCeil : remainingTitles.length;
-    const avgDailyBudgetHours = (prefs.weekdayBudgetHours * 5 + prefs.weekendBudgetHours * 2) / 7;
-    const diffMinsPerDay = Math.round((neededPerDayHours - avgDailyBudgetHours) * 60);
 
-    let paceLabel = 'On Track';
-    let paceTone: 'emerald' | 'amber' | 'red' = 'emerald';
-    if (remainingTitles.length === 0 && total > 0) {
-      paceLabel = 'Endgame Ready';
-      paceTone = 'emerald';
-    } else if (neededPerDayHours > avgDailyBudgetHours * 1.15) {
-      paceLabel = `Behind · +${Math.max(15, diffMinsPerDay)}m/day`;
-      paceTone = 'red';
-    } else if (neededPerDayHours > avgDailyBudgetHours * 0.85) {
-      paceLabel = `Tight · +${Math.max(15, Math.abs(diffMinsPerDay))}m/day`;
-      paceTone = 'amber';
-    } else {
-      paceLabel = 'On Track';
-      paceTone = 'emerald';
+    const progressMap = new Map<string, Pick<UserProgress, 'status' | 'watchedMinutes' | 'updatedAt'>>();
+    for (const t of titles) {
+      if (t.progress) progressMap.set(t.slug, t.progress);
     }
+    const ticketPlan = computeTicketAwareSchedule({
+      titles,
+      progressBySlug: progressMap,
+      config: {
+        ticketDate: prefs.ticketDate,
+        ticketTime: prefs.ticketTime,
+        timezone: prefs.timezone,
+        bufferHours: prefs.bufferHours,
+        weekdayBudgetHours: prefs.weekdayBudgetHours,
+        weekendBudgetHours: prefs.weekendBudgetHours,
+        preferredDays: [0, 1, 2, 3, 4, 5, 6],
+      },
+    });
+
+    const neededPerDayHours = ticketPlan.requiredDailyMinutes / 60;
+    const titlesPerDay = ticketPlan.requiredTitlesPerDay;
+    const paceLabel = ticketPlan.paceLabel;
+    const paceTone: 'emerald' | 'amber' | 'red' =
+      ticketPlan.paceStatus === 'behind' || ticketPlan.paceStatus === 'overdue'
+        ? 'red'
+        : ticketPlan.paceStatus === 'tight'
+          ? 'amber'
+          : 'emerald';
 
     const watching = titles.find((t) => t.progress?.status === 'watching') || null;
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const scheduledToday = scheduleItems.find(
+    const todayKey = ticketPlan.window.todayKey;
+    const activeSchedule = scheduleItems.length > 0 ? scheduleItems : ticketPlan.scheduleItems;
+    const scheduledToday = activeSchedule.find(
       (s) => s.scheduledDate <= todayKey && s.status !== 'watched'
     );
     const nextFromSchedule = scheduledToday
@@ -321,7 +340,10 @@ export function HomeDoomView({
     };
   }, [
     titles,
-    tick.totalDaysCeil,
+    prefs.ticketDate,
+    prefs.ticketTime,
+    prefs.timezone,
+    prefs.bufferHours,
     prefs.weekdayBudgetHours,
     prefs.weekendBudgetHours,
     scheduleItems,
@@ -630,8 +652,8 @@ export function HomeDoomView({
             </section>
           )}
 
-          {/* Streak at Risk Banner */}
-          {watchedTodayCount === 0 && (
+          {/* Streak at Risk Banner (Ticket-Adjusted Daily Goal) */}
+          {!todayGoalDone && stats.leftCount > 0 && (
             <section
               aria-label="Streak Alert"
               className="rounded-lg bg-error-container/85 border border-error/50 p-3.5 md:p-4 flex items-center justify-between gap-3"
@@ -645,10 +667,12 @@ export function HomeDoomView({
                 </span>
                 <div className="min-w-0">
                   <p className="font-title text-title-md text-on-error-container">
-                    Streak at risk today
+                    {watchedTodayCount > 0
+                      ? `${watchedTodayCount}/${Math.max(1, todayTargetCount)} watched today`
+                      : 'Streak at risk today'}
                   </p>
                   <p className="font-body text-body-sm text-on-error-container/90">
-                    {leftToday} left to log today&apos;s watch
+                    {streakStatusMessage || `${leftToday} left ${cutoffLabel} to log today's watch`}
                   </p>
                 </div>
               </div>
@@ -793,17 +817,24 @@ export function HomeDoomView({
                 <span className="font-body text-body-sm text-on-surface-variant">Days</span>
               </div>
               <p className="font-body text-xs text-on-surface-variant tabular-nums">
-                Today {Math.min(1, watchedTodayCount)}/1 · Best {longestStreak}d
+                Today {watchedTodayCount}/{Math.max(1, todayTargetCount)} · Best {longestStreak}d
               </p>
             </article>
           </section>
 
-          {/* Watch Next (Reads from Today's Battle Plan) */}
+          {/* Watch Next (Reads from Today's Ticket-Adjusted Battle Plan) */}
           <section aria-label="Watch Next" className="flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="font-headline text-headline-md text-on-surface">
-                WATCH NEXT · TODAY&apos;S PLAN
-              </h2>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="font-headline text-headline-md text-on-surface">
+                  WATCH NEXT · TODAY&apos;S PLAN
+                </h2>
+                {todaySlateSlugs.length > 1 && (
+                  <p className="font-mono text-[11px] text-primary">
+                    {todaySlateSlugs.length} titles paced for today ({watchedTodayCount} done)
+                  </p>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => onNavigate('battle-plan')}
@@ -911,11 +942,14 @@ export function HomeDoomView({
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
                 You need <strong className="text-on-surface">{stats.neededPerDayHours.toFixed(1)}h/day</strong> to
                 clear all {stats.leftCount} remaining titles ({stats.remainingHours.toFixed(1)}h) before
-                your {prefs.bufferHours}h pre-ticket buffer.
+                your {prefs.bufferHours}h pre-ticket buffer
+                {requiredStreakDays > 0 ? ` (${requiredStreakDays} watch days)` : ''}.
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/60 text-xs text-on-surface-variant">
                 <span className="font-mono tabular-nums">
-                  Budget: {prefs.weekdayBudgetHours}h wkday · {prefs.weekendBudgetHours}h wkend
+                  {autoAdjusted
+                    ? `Auto-adjusted to showtime · ${leftToday} left ${cutoffLabel}`
+                    : `Budget: ${prefs.weekdayBudgetHours}h wkday · ${prefs.weekendBudgetHours}h wkend`}
                 </span>
                 <button
                   type="button"

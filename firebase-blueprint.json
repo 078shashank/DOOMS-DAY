@@ -310,6 +310,31 @@
         "preferredDays": {
           "type": "array"
         },
+        "ticketDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "ticketTime": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "bufferHours": {
+          "type": "integer"
+        },
+        "weekdayBudgetHours": {
+          "type": "integer"
+        },
+        "weekendBudgetHours": {
+          "type": "integer"
+        },
+        "theaterName": {
+          "type": "string",
+          "maxLength": 120
+        },
         "scheduleItems": {
           "type": "array"
         },

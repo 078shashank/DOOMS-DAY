@@ -246,6 +246,13 @@ export const BattlePlanSettingsSchema = z.object({
   dailyMinutesBudget: z.coerce.number().int().min(15).max(720),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format'),
   preferredDays: z.array(z.coerce.number().int().min(0).max(6)).min(1).max(7),
+  ticketDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format').optional(),
+  ticketTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:mm format').optional(),
+  timezone: z.string().trim().min(1).max(64).optional(),
+  bufferHours: z.coerce.number().int().min(0).max(48).optional(),
+  weekdayBudgetHours: z.coerce.number().int().min(1).max(12).optional(),
+  weekendBudgetHours: z.coerce.number().int().min(1).max(16).optional(),
+  theaterName: z.string().trim().max(120).optional(),
 });
 
 export const ReplanAllSchema = z.object({

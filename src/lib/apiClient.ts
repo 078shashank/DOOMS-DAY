@@ -142,12 +142,57 @@ export function fetchTitleDetail(slug: string): Promise<TitleDetailResponse> {
   return apiFetch<TitleDetailResponse>(`/api/titles/${encodeURIComponent(slug)}`);
 }
 
-export async function fetchStreak(): Promise<{
+export interface TicketQueryParams {
+  ticketDate?: string;
+  ticketTime?: string;
+  timezone?: string;
+  bufferHours?: number;
+  weekdayBudgetHours?: number;
+  weekendBudgetHours?: number;
+  theaterName?: string;
+}
+
+function buildTicketQueryString(params?: TicketQueryParams): string {
+  if (!params) return '';
+  const qs = new URLSearchParams();
+  if (params.ticketDate) qs.set('ticketDate', params.ticketDate);
+  if (params.ticketTime) qs.set('ticketTime', params.ticketTime);
+  if (params.timezone) qs.set('timezone', params.timezone);
+  if (typeof params.bufferHours === 'number') qs.set('bufferHours', String(params.bufferHours));
+  if (typeof params.weekdayBudgetHours === 'number') {
+    qs.set('weekdayBudgetHours', String(params.weekdayBudgetHours));
+  }
+  if (typeof params.weekendBudgetHours === 'number') {
+    qs.set('weekendBudgetHours', String(params.weekendBudgetHours));
+  }
+  if (params.theaterName) qs.set('theaterName', params.theaterName);
+  const str = qs.toString();
+  return str ? `?${str}` : '';
+}
+
+export async function fetchStreak(params?: TicketQueryParams): Promise<{
   watchedCount: number;
   totalCount: number;
   currentStreak: number;
   longestStreak: number;
   watchedTodayCount: number;
+  watchedTodayMinutes: number;
+  todayTargetCount: number;
+  todayTargetMinutes: number;
+  todayRemainingCount: number;
+  todayGoalDone: boolean;
+  todaySlateSlugs: string[];
+  requiredStreakDays: number;
+  daysUntilTicket: number;
+  hoursUntilDeadline: number;
+  cutoffLabel: string;
+  msLeftTodayCutoff: number;
+  paceStatus: 'completed' | 'ahead' | 'on_track' | 'tight' | 'behind' | 'overdue';
+  paceLabel: string;
+  streakStatusMessage: string;
+  autoAdjusted: boolean;
+  neededPerDayMinutes: number;
+  neededTitlesPerDay: number;
   activeTitle: StreakEntry | null;
   entries: StreakEntry[];
 }> {
@@ -157,53 +202,134 @@ export async function fetchStreak(): Promise<{
     currentStreak?: number;
     longestStreak?: number;
     watchedTodayCount?: number;
+    watchedTodayMinutes?: number;
+    todayTargetCount?: number;
+    todayTargetMinutes?: number;
+    todayRemainingCount?: number;
+    todayGoalDone?: boolean;
+    todaySlateSlugs?: string[];
+    requiredStreakDays?: number;
+    daysUntilTicket?: number;
+    hoursUntilDeadline?: number;
+    cutoffLabel?: string;
+    msLeftTodayCutoff?: number;
+    paceStatus?: 'completed' | 'ahead' | 'on_track' | 'tight' | 'behind' | 'overdue';
+    paceLabel?: string;
+    streakStatusMessage?: string;
+    autoAdjusted?: boolean;
+    neededPerDayMinutes?: number;
+    neededTitlesPerDay?: number;
     activeTitle?: StreakEntry | null;
     entries?: StreakEntry[];
-  }>('/api/streak');
+  }>(`/api/streak${buildTicketQueryString(params)}`);
   const entries = Array.isArray(data?.entries) ? data.entries : [];
+  const watchedTodayCount = data?.watchedTodayCount ?? 0;
+  const todayTargetCount = data?.todayTargetCount ?? (entries.length > (data?.watchedCount ?? 0) ? 1 : 0);
   return {
     watchedCount: data?.watchedCount ?? 0,
     totalCount: data?.totalCount ?? entries.length,
     currentStreak: data?.currentStreak ?? 0,
     longestStreak: data?.longestStreak ?? 0,
-    watchedTodayCount: data?.watchedTodayCount ?? 0,
+    watchedTodayCount,
+    watchedTodayMinutes: data?.watchedTodayMinutes ?? 0,
+    todayTargetCount,
+    todayTargetMinutes: data?.todayTargetMinutes ?? 0,
+    todayRemainingCount: data?.todayRemainingCount ?? Math.max(0, todayTargetCount - watchedTodayCount),
+    todayGoalDone: data?.todayGoalDone ?? (todayTargetCount === 0 || watchedTodayCount >= todayTargetCount),
+    todaySlateSlugs: Array.isArray(data?.todaySlateSlugs) ? data.todaySlateSlugs : [],
+    requiredStreakDays: data?.requiredStreakDays ?? 0,
+    daysUntilTicket: data?.daysUntilTicket ?? 1,
+    hoursUntilDeadline: data?.hoursUntilDeadline ?? 24,
+    cutoffLabel: data?.cutoffLabel ?? 'before midnight',
+    msLeftTodayCutoff: data?.msLeftTodayCutoff ?? 0,
+    paceStatus: data?.paceStatus ?? 'on_track',
+    paceLabel: data?.paceLabel ?? 'On Track',
+    streakStatusMessage: data?.streakStatusMessage ?? '',
+    autoAdjusted: Boolean(data?.autoAdjusted),
+    neededPerDayMinutes: data?.neededPerDayMinutes ?? 0,
+    neededTitlesPerDay: data?.neededTitlesPerDay ?? 0,
     activeTitle: data?.activeTitle ?? null,
     entries,
   };
 }
 
-export async function fetchBattlePlan(): Promise<{
+export async function fetchBattlePlan(params?: TicketQueryParams): Promise<{
   authenticated: boolean;
+  hasSavedPlan: boolean;
   dailyMinutesBudget: number;
   startDate: string;
   preferredDays: number[];
+  ticketDate?: string;
+  ticketTime?: string;
+  timezone?: string;
+  bufferHours?: number;
+  weekdayBudgetHours?: number;
+  weekendBudgetHours?: number;
+  theaterName?: string;
   scheduleItems: BattlePlanRecord['scheduleItems'];
   totalRemainingMinutes: number;
   estimatedFinishDate: string;
+  requiredDailyMinutes: number;
+  requiredTitlesPerDay: number;
+  autoAdjusted: boolean;
+  paceStatus: 'completed' | 'ahead' | 'on_track' | 'tight' | 'behind' | 'overdue';
+  paceLabel: string;
+  usableDaysCount: number;
+  scheduledDaysCount: number;
   catalogVersion: string;
   lastReplannedAt: string;
   isStaleComparedToSaved: boolean;
 }> {
   const data = await apiFetch<{
     authenticated?: boolean;
+    hasSavedPlan?: boolean;
     dailyMinutesBudget?: number;
     startDate?: string;
     preferredDays?: number[];
+    ticketDate?: string;
+    ticketTime?: string;
+    timezone?: string;
+    bufferHours?: number;
+    weekdayBudgetHours?: number;
+    weekendBudgetHours?: number;
+    theaterName?: string;
     scheduleItems?: BattlePlanRecord['scheduleItems'];
     totalRemainingMinutes?: number;
     estimatedFinishDate?: string;
+    requiredDailyMinutes?: number;
+    requiredTitlesPerDay?: number;
+    autoAdjusted?: boolean;
+    paceStatus?: 'completed' | 'ahead' | 'on_track' | 'tight' | 'behind' | 'overdue';
+    paceLabel?: string;
+    usableDaysCount?: number;
+    scheduledDaysCount?: number;
     catalogVersion?: string;
     lastReplannedAt?: string;
     isStaleComparedToSaved?: boolean;
-  }>('/api/battle-plan');
+  }>(`/api/battle-plan${buildTicketQueryString(params)}`);
   return {
     authenticated: Boolean(data?.authenticated),
-    dailyMinutesBudget: data?.dailyMinutesBudget ?? 120,
+    hasSavedPlan: Boolean(data?.hasSavedPlan),
+    dailyMinutesBudget: data?.dailyMinutesBudget ?? 180,
     startDate: data?.startDate ?? new Date().toISOString().slice(0, 10),
     preferredDays: Array.isArray(data?.preferredDays) ? data.preferredDays : [0, 1, 2, 3, 4, 5, 6],
+    ticketDate: data?.ticketDate,
+    ticketTime: data?.ticketTime,
+    timezone: data?.timezone,
+    bufferHours: data?.bufferHours,
+    weekdayBudgetHours: data?.weekdayBudgetHours,
+    weekendBudgetHours: data?.weekendBudgetHours,
+    theaterName: data?.theaterName,
     scheduleItems: Array.isArray(data?.scheduleItems) ? data.scheduleItems : [],
     totalRemainingMinutes: data?.totalRemainingMinutes ?? 0,
     estimatedFinishDate: data?.estimatedFinishDate ?? '',
+    requiredDailyMinutes: data?.requiredDailyMinutes ?? 0,
+    requiredTitlesPerDay: data?.requiredTitlesPerDay ?? 0,
+    autoAdjusted: Boolean(data?.autoAdjusted),
+    paceStatus: data?.paceStatus ?? 'on_track',
+    paceLabel: data?.paceLabel ?? 'On Track',
+    usableDaysCount: data?.usableDaysCount ?? 1,
+    scheduledDaysCount: data?.scheduledDaysCount ?? 0,
     catalogVersion: data?.catalogVersion ?? '',
     lastReplannedAt: data?.lastReplannedAt ?? '',
     isStaleComparedToSaved: Boolean(data?.isStaleComparedToSaved),
@@ -229,6 +355,13 @@ export function updateBattlePlanSettings(body: {
   dailyMinutesBudget: number;
   startDate: string;
   preferredDays: number[];
+  ticketDate?: string;
+  ticketTime?: string;
+  timezone?: string;
+  bufferHours?: number;
+  weekdayBudgetHours?: number;
+  weekendBudgetHours?: number;
+  theaterName?: string;
 }): Promise<{ ok: boolean; battlePlan: BattlePlanRecord }> {
   return apiFetch('/api/user/battle-plan/settings', {
     method: 'PUT',
